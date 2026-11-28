@@ -140,10 +140,8 @@ export default function Inicio() {
 
   const nombreUsuario =
     usuario?.nombre || usuario?.nombre_completo || 'de nuevo'
-  const tienePerfil = Boolean(
-    usuario?.tiene_perfil_profesional || usuario?.perfil_profesional,
-  )
-  const perfilHabilitado = Boolean(usuario?.perfil_profesional?.activo)
+  const tienePerfil = Boolean(usuario?.tiene_perfil_profesional)
+  const perfilHabilitado = Boolean(usuario?.es_trabajador_habilitado)
   const estadoPerfilTexto = !tienePerfil
     ? 'Cuenta de cliente'
     : perfilHabilitado

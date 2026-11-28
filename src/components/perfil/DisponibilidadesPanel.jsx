@@ -8,7 +8,7 @@ import {
 import AlertasPanel from './AlertasPanel.jsx'
 import { Dialogo } from '../ui/Interfaz.jsx'
 import { ListaComplementos, ElementoListaComplemento } from './ListaComplementos.jsx'
-
+import { REGEX_HORA } from '../../utils/validaciones.js'
 const DIAS = ['Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado', 'Domingo']
 const FORMULARIO_VACIO = {
   dia_semana: '1',
@@ -18,7 +18,6 @@ const FORMULARIO_VACIO = {
 }
 
 const mostrarHora = (hora) => String(hora ?? '').slice(0, 5)
-const REGEX_HORA = /^([01]\d|2[0-3]):([0-5]\d)$/
 
 export default function DisponibilidadesPanel() {
   const [registros, setRegistros] = useState([])
