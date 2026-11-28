@@ -18,6 +18,7 @@ const FORMULARIO_VACIO = {
 }
 
 const mostrarHora = (hora) => String(hora ?? '').slice(0, 5)
+const REGEX_HORA = /^([01]\d|2[0-3]):([0-5]\d)$/
 
 export default function DisponibilidadesPanel() {
   const [registros, setRegistros] = useState([])
@@ -81,16 +82,23 @@ export default function DisponibilidadesPanel() {
     setError('')
     setExito('')
 
-    if (!formulario.hora_inicio || !formulario.hora_fin ||
-        formulario.hora_inicio >= formulario.hora_fin) {
+    const horaInicio = formulario.hora_inicio.trim()
+    const horaFin = formulario.hora_fin.trim()
+
+    if (!REGEX_HORA.test(horaInicio) || !REGEX_HORA.test(horaFin)) {
+      setError('Ingresa las horas en formato 24 horas HH:MM (por ejemplo, 09:00 y 17:00).')
+      return
+    }
+
+    if (horaInicio >= horaFin) {
       setError('La hora de fin debe ser posterior a la hora de inicio.')
       return
     }
 
     const datos = {
       dia_semana: Number(formulario.dia_semana),
-      hora_inicio: formulario.hora_inicio,
-      hora_fin: formulario.hora_fin,
+      hora_inicio: horaInicio,
+      hora_fin: horaFin,
     }
     setOcupado(true)
     try {
@@ -171,12 +179,32 @@ export default function DisponibilidadesPanel() {
             </select>
             <div className="pc-campos-dobles">
               <div>
-                <label htmlFor="pc-hora-inicio">Hora de inicio</label>
-                <input id="pc-hora-inicio" type="time" required value={formulario.hora_inicio} onChange={(e) => modificar('hora_inicio', e.target.value)} disabled={ocupado} />
+                <label htmlFor="pc-hora-inicio">Hora de inicio (HH:MM)</label>
+                <input
+                  id="pc-hora-inicio"
+                  type="text"
+                  inputMode="numeric"
+                  placeholder="09:00"
+                  maxLength={5}
+                  required
+                  value={formulario.hora_inicio}
+                  onChange={(e) => modificar('hora_inicio', e.target.value)}
+                  disabled={ocupado}
+                />
               </div>
               <div>
-                <label htmlFor="pc-hora-fin">Hora de fin</label>
-                <input id="pc-hora-fin" type="time" required value={formulario.hora_fin} onChange={(e) => modificar('hora_fin', e.target.value)} disabled={ocupado} />
+                <label htmlFor="pc-hora-fin">Hora de fin (HH:MM)</label>
+                <input
+                  id="pc-hora-fin"
+                  type="text"
+                  inputMode="numeric"
+                  placeholder="17:00"
+                  maxLength={5}
+                  required
+                  value={formulario.hora_fin}
+                  onChange={(e) => modificar('hora_fin', e.target.value)}
+                  disabled={ocupado}
+                />
               </div>
             </div>
             {idEdicion !== null && (
