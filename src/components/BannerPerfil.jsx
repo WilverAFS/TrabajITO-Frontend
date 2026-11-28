@@ -4,6 +4,12 @@ import './BannerPerfil.css'
 
 export default function BannerPerfil({ perfil, esPropio = false, onContratar }) {
   const nombreCompleto = perfil.usuario?.nombre_completo || 'Trabajador'
+  const totalValoraciones = Number(perfil.total_valoraciones || 0)
+  const promedio =
+    perfil.calificacion_promedio != null
+      ? parseFloat(perfil.calificacion_promedio)
+      : 0
+  const estrellasLlenas = Math.min(5, Math.max(0, Math.round(promedio)))
 
   return (
     <div className="banner-azul-claro">
@@ -29,13 +35,24 @@ export default function BannerPerfil({ perfil, esPropio = false, onContratar }) 
             </p>
 
             <div className="rating-figma">
-              <span className="estrellitas">★★★★★</span>
-              <strong className="rating-num">
-                {perfil.calificacion_promedio != null
-                  ? parseFloat(perfil.calificacion_promedio).toFixed(1)
-                  : '0.0'}
-              </strong>
-              <span className="rating-texto">({perfil.total_valoraciones || 0} opiniones)</span>
+              {totalValoraciones > 0 ? (
+                <>
+                  <span
+                    className="estrellitas"
+                    aria-label={`${promedio.toFixed(1)} de 5 estrellas`}
+                  >
+                    {'★'.repeat(estrellasLlenas)}
+                    {'☆'.repeat(5 - estrellasLlenas)}
+                  </span>
+                  <strong className="rating-num">{promedio.toFixed(1)}</strong>
+                  <span className="rating-texto">
+                    ({totalValoraciones}{' '}
+                    {totalValoraciones === 1 ? 'opinión' : 'opiniones'})
+                  </span>
+                </>
+              ) : (
+                <span className="rating-texto">Sin opiniones todavía</span>
+              )}
             </div>
 
             {perfil.disponibilidades?.length > 0 && (
@@ -45,11 +62,19 @@ export default function BannerPerfil({ perfil, esPropio = false, onContratar }) 
             )}
 
             {esPropio ? (
-              <Link to="/portafolio" className="btn-contratar-azul" style={{ display: 'inline-block', textDecoration: 'none' }}>
+              <Link
+                to="/portafolio"
+                className="btn-contratar-azul"
+                style={{ display: 'inline-block', textDecoration: 'none' }}
+              >
                 Gestionar portafolio
               </Link>
             ) : (
-              <button type="button" className="btn-contratar-azul" onClick={onContratar}>
+              <button
+                type="button"
+                className="btn-contratar-azul"
+                onClick={onContratar}
+              >
                 Contratar
               </button>
             )}

@@ -181,140 +181,148 @@ export default function PerfilProfesional() {
     )
   }
 
-return (
-  <>
-    <Header botonActivo="" />
-    <main className="pp-pagina">
-      <div className="pp-contenedor">
-        <nav className="pp-volver" aria-label="Regresar">
-          <Link to="/inicio">← Volver al inicio</Link>
-          <Link to="/mi-perfil">Administrar mi cuenta</Link>
-        </nav>
+  return (
+    <>
+      <Header botonActivo="" />
+      <main className="pp-pagina">
+        <div className="pp-contenedor">
+          <nav className="pp-volver" aria-label="Regresar">
+            <Link to="/inicio">← Volver al inicio</Link>
+            <Link to="/mi-perfil">Administrar mi cuenta</Link>
+          </nav>
 
-        <header className="pp-cabecera">
-          <div className="pp-cabecera-texto">
-            <span className="pp-etiqueta">MI PERFIL PROFESIONAL</span>
-            <h1>{perfil ? 'Administra tus servicios' : 'Conviértete en trabajador de TrabajITO'}</h1>
-            <p>Comparte tus especialidades, ubicación y experiencia con personas que necesitan tus servicios.</p>
-          </div>
-          <span className={`pp-estado ${perfil?.activo ? 'pp-estado-activo' : 'pp-estado-pendiente'}`}>
-            {!perfil ? 'Sin perfil registrado' : perfil.activo ? 'Perfil habilitado' : 'Perfil no habilitado'}
-          </span>
-        </header>
+          <header className="pp-cabecera">
+            <div className="pp-cabecera-texto">
+              <span className="pp-etiqueta">MI PERFIL PROFESIONAL</span>
+              <h1>{perfil ? 'Administra tus servicios' : 'Conviértete en trabajador de TrabajITO'}</h1>
+              <p>Comparte tus especialidades, ubicación y experiencia con personas que necesitan tus servicios.</p>
+            </div>
+            <span className={`pp-estado ${perfil?.activo ? 'pp-estado-activo' : 'pp-estado-pendiente'}`}>
+              {!perfil ? 'Sin perfil registrado' : perfil.activo ? 'Perfil habilitado' : 'Perfil no habilitado'}
+            </span>
+          </header>
 
-        {error && <div className="pp-alerta pp-alerta-error" role="alert">{error}</div>}
-        {mensaje && <div className="pp-alerta pp-alerta-exito" role="status">{mensaje}</div>}
+          {error && <div className="pp-alerta pp-alerta-error" role="alert">{error}</div>}
+          {mensaje && <div className="pp-alerta pp-alerta-exito" role="status">{mensaje}</div>}
 
-        {(!error || perfil !== null || estados.length > 0) && (
-          <div className="pp-columnas">
-            <section className="pp-tarjeta" aria-labelledby="pp-datos-titulo">
-              <div className="pp-tarjeta-encabezado">
-                <h2 id="pp-datos-titulo">{perfil ? 'Información profesional' : 'Crear perfil profesional'}</h2>
-                <p>Selecciona el lugar donde trabajas y describe tu experiencia.</p>
-              </div>
+          {(!error || perfil !== null || estados.length > 0) && (
+            <div className="pp-columnas">
+              <section className="pp-tarjeta" aria-labelledby="pp-datos-titulo">
+                <div className="pp-tarjeta-encabezado">
+                  <h2 id="pp-datos-titulo">{perfil ? 'Información profesional' : 'Crear perfil profesional'}</h2>
+                  <p>Selecciona el lugar donde trabajas y describe tu experiencia.</p>
+                </div>
 
-              <form onSubmit={guardarPerfil} className="pp-formulario">
-                <label htmlFor="pp-estado">Estado</label>
-                <select id="pp-estado" value={idEstado} onChange={cambiarEstado} required disabled={guardando}>
-                  <option value="">Selecciona un estado</option>
-                  {estados.map((estado) => (
-                    <option key={estado.id_estado} value={estado.id_estado}>{estado.estado}</option>
-                  ))}
-                </select>
+                <form onSubmit={guardarPerfil} className="pp-formulario">
+                  <label htmlFor="pp-estado">Estado</label>
+                  <select id="pp-estado" value={idEstado} onChange={cambiarEstado} required disabled={guardando}>
+                    <option value="">Selecciona un estado</option>
+                    {estados.map((estado) => (
+                      <option key={estado.id_estado} value={estado.id_estado}>{estado.estado}</option>
+                    ))}
+                  </select>
 
-                <label htmlFor="pp-municipio">Municipio</label>
-                <select
-                  id="pp-municipio"
-                  value={idMunicipio}
-                  onChange={(e) => setIdMunicipio(e.target.value)}
-                  required
-                  disabled={!idEstado || guardando}
-                >
-                  <option value="">Selecciona un municipio</option>
-                  {municipios.map((municipio) => (
-                    <option key={municipio.id_municipio} value={municipio.id_municipio}>{municipio.municipio}</option>
-                  ))}
-                </select>
+                  <label htmlFor="pp-municipio">Municipio</label>
+                  <select
+                    id="pp-municipio"
+                    value={idMunicipio}
+                    onChange={(e) => setIdMunicipio(e.target.value)}
+                    required
+                    disabled={!idEstado || guardando}
+                  >
+                    <option value="">Selecciona un municipio</option>
+                    {municipios.map((municipio) => (
+                      <option key={municipio.id_municipio} value={municipio.id_municipio}>{municipio.municipio}</option>
+                    ))}
+                  </select>
 
-                <label htmlFor="pp-descripcion">Descripción profesional</label>
-                <textarea
-                  id="pp-descripcion"
-                  rows="6"
-                  value={descripcion}
-                  onChange={(e) => setDescripcion(e.target.value)}
-                  placeholder="Ejemplo: Me dedico a realizar instalaciones eléctricas residenciales, mantenimiento y reparaciones..."
-                  required
-                  disabled={guardando}
-                />
-                <p className="pp-ayuda">Describe únicamente tu experiencia real y los servicios que puedes ofrecer.</p>
+                  <label htmlFor="pp-descripcion">Descripción profesional</label>
+                  <textarea
+                    id="pp-descripcion"
+                    rows="6"
+                    value={descripcion}
+                    onChange={(e) => setDescripcion(e.target.value)}
+                    placeholder="Ejemplo: Me dedico a realizar instalaciones eléctricas residenciales, mantenimiento y reparaciones..."
+                    required
+                    disabled={guardando}
+                  />
+                  <p className="pp-ayuda">Describe únicamente tu experiencia real y los servicios que puedes ofrecer.</p>
 
-                {!perfil && (
-                  <div className="pp-oficios-crear">
-                    <h3>Selecciona tus oficios</h3>
-                    <p>Elige al menos uno. Podrás modificarlos más adelante.</p>
-                    <SelectorOficios
-                      oficios={oficios}
-                      seleccionados={oficiosSeleccionados}
-                      onAlternar={alternarOficio}
-                      disabled={guardando}
-                    />
-                  </div>
-                )}
+                  {!perfil && (
+                    <div className="pp-oficios-crear">
+                      <h3>Selecciona tus oficios</h3>
+                      <p>Elige al menos uno. Podrás modificarlos más adelante.</p>
+                      <SelectorOficios
+                        oficios={oficios}
+                        seleccionados={oficiosSeleccionados}
+                        onAlternar={alternarOficio}
+                        disabled={guardando}
+                      />
+                    </div>
+                  )}
 
-                <button type="submit" className="pp-boton" disabled={guardando}>
-                  {guardando ? 'Guardando...' : perfil ? 'Guardar información' : 'Crear perfil profesional'}
-                </button>
-              </form>
-            </section>
-
-            <aside className="pp-lateral">
-              <section className="pp-tarjeta" aria-labelledby="pp-resumen-titulo">
-                <h2 id="pp-resumen-titulo">Estado de tu perfil</h2>
-                {perfil ? (
-                  <>
-                    <dl className="pp-resumen">
-                      <div><dt>ID de trabajador</dt><dd>{perfil.id_trabajador}</dd></div>
-                      <div><dt>Municipio</dt><dd>{perfil.municipio?.municipio || 'No disponible'}</dd></div>
-                      <div><dt>Estado</dt><dd>{perfil.activo ? 'Habilitado' : 'Pendiente de habilitación'}</dd></div>
-                      <div><dt>Oficios registrados</dt><dd>{perfil.oficios?.length ?? 0}</dd></div>
-                    </dl>
-                    {!perfil.activo && (
-                      <p className="pp-nota">Tu perfil todavía no está habilitado. Puedes solicitar su revisión desde la sección Habilitación.</p>
-                    )}
-                  </>
-                ) : (
-                  <p className="pp-nota">Una vez que crees tu perfil, podrás administrar tus horarios, certificados y solicitar tu habilitación.</p>
-                )}
+                  <button type="submit" className="pp-boton" disabled={guardando}>
+                    {guardando ? 'Guardando...' : perfil ? 'Guardar información' : 'Crear perfil profesional'}
+                  </button>
+                </form>
               </section>
 
-              {perfil && (
-                <section className="pp-tarjeta" aria-labelledby="pp-oficios-titulo">
-                  <h2 id="pp-oficios-titulo">Mis oficios</h2>
-                  <p className="pp-ayuda">Marca las especialidades que ofreces. Al guardar se reemplazará la selección anterior.</p>
-                  <form onSubmit={guardarOficios}>
-                    <SelectorOficios
-                      oficios={oficios}
-                      seleccionados={oficiosSeleccionados}
-                      onAlternar={alternarOficio}
-                      disabled={guardandoOficios}
-                    />
-                    <button type="submit" className="pp-boton pp-boton-secundario" disabled={guardandoOficios}>
-                      {guardandoOficios ? 'Guardando...' : 'Actualizar oficios'}
-                    </button>
-                  </form>
+              <aside className="pp-lateral">
+                <section className="pp-tarjeta" aria-labelledby="pp-resumen-titulo">
+                  <h2 id="pp-resumen-titulo">Estado de tu perfil</h2>
+                  {perfil ? (
+                    <>
+                      <dl className="pp-resumen">
+                        <div><dt>ID de trabajador</dt><dd>{perfil.id_trabajador}</dd></div>
+                        <div>
+                          <dt>Estado</dt>
+                          <dd>
+                            {perfil.municipio?.estado?.estado ||
+                              estados.find((e) => String(e.id_estado) === String(idEstado))?.estado ||
+                              'No disponible'}
+                          </dd>
+                        </div>
+                        <div><dt>Municipio</dt><dd>{perfil.municipio?.municipio || 'No disponible'}</dd></div>
+                        <div><dt>Habilitación</dt><dd>{perfil.activo ? 'Habilitado' : 'Pendiente de habilitación'}</dd></div>
+                        <div><dt>Oficios registrados</dt><dd>{perfil.oficios?.length ?? 0}</dd></div>
+                      </dl>
+                      {!perfil.activo && (
+                        <p className="pp-nota">Tu perfil todavía no está habilitado. Puedes solicitar su revisión desde la sección Habilitación.</p>
+                      )}
+                    </>
+                  ) : (
+                    <p className="pp-nota">Una vez que crees tu perfil, podrás administrar tus horarios, certificados y solicitar tu habilitación.</p>
+                  )}
                 </section>
+
+                {perfil && (
+                  <section className="pp-tarjeta" aria-labelledby="pp-oficios-titulo">
+                    <h2 id="pp-oficios-titulo">Mis oficios</h2>
+                    <p className="pp-ayuda">Marca las especialidades que ofreces. Al guardar se reemplazará la selección anterior.</p>
+                    <form onSubmit={guardarOficios}>
+                      <SelectorOficios
+                        oficios={oficios}
+                        seleccionados={oficiosSeleccionados}
+                        onAlternar={alternarOficio}
+                        disabled={guardandoOficios}
+                      />
+                      <button type="submit" className="pp-boton pp-boton-secundario" disabled={guardandoOficios}>
+                        {guardandoOficios ? 'Guardando...' : 'Actualizar oficios'}
+                      </button>
+                    </form>
+                  </section>
+                )}
+              </aside>
+            </div>
+          )}
+          {perfil && (
+            <div id="herramientas-profesionales" className="pp-herramientas">
+              <ComplementosPerfil activo={Boolean(perfil.activo)} />
+              {perfil.activo && (
+                <Link to="/portafolio" className="pp-boton">
+                  Gestionar portafolio
+                </Link>
               )}
-            </aside>
-          </div>
-        )}
-        {perfil && (
-          <div id="herramientas-profesionales" className="pp-herramientas">
-            <ComplementosPerfil activo={Boolean(perfil.activo)} />
-            {perfil.activo && (
-              <Link to="/portafolio" className="pp-boton">
-                Gestionar portafolio
-              </Link>
-            )}
             </div>
           )}
         </div>

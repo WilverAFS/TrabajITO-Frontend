@@ -189,3 +189,4 @@ export function validarComentarioValoracion(texto = '') {
 
   return ''
 }
+export const REGEX_HORA = /^([01]\d|2[0-3]):([0-5]\d)$/

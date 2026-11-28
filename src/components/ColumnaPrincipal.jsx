@@ -7,6 +7,14 @@ export default function ColumnaPrincipal({ perfil, trabajos = [] }) {
 
   const trabajosConOpinion = trabajos.filter((t) => Boolean(t.valoracion))
   const certificados = Array.isArray(perfil.certificados) ? perfil.certificados : []
+  const totalValoraciones = Number(
+    perfil.total_valoraciones ?? trabajosConOpinion.length ?? 0,
+  )
+  const promedio =
+    perfil.calificacion_promedio != null
+      ? parseFloat(perfil.calificacion_promedio)
+      : 0
+  const estrellasLlenas = Math.min(5, Math.max(0, Math.round(promedio)))
 
   return (
     <div className="columna-info-principal">
@@ -30,7 +38,7 @@ export default function ColumnaPrincipal({ perfil, trabajos = [] }) {
           className={`tab-item ${tabActiva === 'opiniones' ? 'activa' : ''}`}
           onClick={() => setTabActiva('opiniones')}
         >
-          Opiniones ({perfil.total_valoraciones || trabajosConOpinion.length})
+          Opiniones ({totalValoraciones})
         </button>
       </div>
 
@@ -64,7 +72,8 @@ export default function ColumnaPrincipal({ perfil, trabajos = [] }) {
               <div className="habilidades-chips">
                 {certificados.map((cert) => (
                   <span key={cert.id_certificado} className="chip-habilidad">
-                    ✓ {cert.nombre}{cert.institucion_emisora ? ` — ${cert.institucion_emisora}` : ''}
+                    ✓ {cert.nombre}
+                    {cert.institucion_emisora ? ` — ${cert.institucion_emisora}` : ''}
                   </span>
                 ))}
               </div>
@@ -92,19 +101,24 @@ export default function ColumnaPrincipal({ perfil, trabajos = [] }) {
         <div id="opiniones" className="seccion-opiniones">
           <h2>Opiniones y comentarios</h2>
 
-          <div className="rating-resumen-figma">
-            <span className="rating-numero-figma">
-              {perfil.calificacion_promedio != null
-                ? parseFloat(perfil.calificacion_promedio).toFixed(1)
-                : '0.0'}
-            </span>
-            <div className="rating-estrellas-contenedor">
-              <span className="estrellas-naranjas">★★★★★</span>
-              <span className="rating-total-texto">
-                {perfil.total_valoraciones || trabajosConOpinion.length} opiniones
-              </span>
+          {totalValoraciones > 0 && (
+            <div className="rating-resumen-figma">
+              <span className="rating-numero-figma">{promedio.toFixed(1)}</span>
+              <div className="rating-estrellas-contenedor">
+                <span
+                  className="estrellas-naranjas"
+                  aria-label={`${promedio.toFixed(1)} de 5 estrellas`}
+                >
+                  {'★'.repeat(estrellasLlenas)}
+                  {'☆'.repeat(5 - estrellasLlenas)}
+                </span>
+                <span className="rating-total-texto">
+                  {totalValoraciones}{' '}
+                  {totalValoraciones === 1 ? 'opinión' : 'opiniones'}
+                </span>
+              </div>
             </div>
-          </div>
+          )}
 
           {trabajosConOpinion.length > 0 ? (
             <div className="tj-stack">
