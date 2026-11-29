@@ -124,7 +124,7 @@ export function validarContrasenaNueva(valor) {
     return ''
   }
 
-  return 'La contraseña debe tener al menos 8 caracteres e incluir mayúsculas, minúsculas, números y símbolos.'
+  return 'La contraseña debe tener al menos 8 caracteres e incluir una mayúscula, una minúscula, un número y un símbolo.'
 }
 
 export function validarConfirmacionContrasena(
