@@ -122,6 +122,14 @@ export function ocultarPublicacionAdmin(id, motivo) {
     data: { motivo: motivo.trim() },
   })
 }
+
+export function mostrarPublicacionAdmin(id) {
+  return solicitud(`/admin/publicaciones/${encodeURIComponent(id)}/mostrar`, {
+    method: 'PATCH',
+    autenticado: true,
+  })
+}
+
 export function obtenerPublicacionAdmin(id, { signal } = {}) {
   return solicitud(`/publicaciones/${encodeURIComponent(id)}`, {
     autenticado: true,
