@@ -283,27 +283,56 @@ export default function Registro() {
           <span>Mostrar contraseñas</span>
         </label>
 
-        <label className="rg-opcion-check rg-terminos">
+        <div className="rg-opcion-check rg-terminos">
           <input
+            id="aceptaCondiciones"
             type="checkbox"
             name="aceptaCondiciones"
             checked={aceptaCondiciones}
+            aria-labelledby="rg-texto-terminos"
+            aria-invalid={errorTerminos}
+            aria-describedby={
+              errorTerminos ? 'rg-error-terminos' : undefined
+            }
             onChange={(e) => {
               setAceptaCondiciones(e.target.checked)
               setErrorTerminos(false)
             }}
           />
-          <span>
-            Acepto los{' '}
-            Términos y condiciones
-            {' '}y la{' '}
-            Política de privacidad.
+
+          <span id="rg-texto-terminos">
+            <label htmlFor="aceptaCondiciones">
+              Acepto los
+            </label>
+            {' '}
+            <Link
+              to="/terminos-y-condiciones"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="rg-texto-enlace"
+            >
+              Términos y condiciones
+            </Link>
+            {' '}y he leído el{' '}
+            <Link
+              to="/aviso-de-privacidad"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="rg-texto-enlace"
+            >
+              Aviso de privacidad
+            </Link>.
           </span>
-        </label>
+        </div>
 
         {errorTerminos && (
-          <p className="rg-campo-error" role="alert">
-            Debes aceptar los términos y condiciones.
+          <p
+            id="rg-error-terminos"
+            className="rg-campo-error"
+            role="alert"
+          >
+            Debes aceptar los términos y condiciones y confirmar
+            la lectura del aviso de privacidad.
           </p>
         )}
 
