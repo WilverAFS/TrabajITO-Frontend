@@ -28,6 +28,33 @@ const OPCIONES_ORDEN = {
 export default function Catalogo() {
   const [searchParams] = useSearchParams()
   const busquedaInicial = (searchParams.get('buscar') || '').slice(0, 150)
+  const oficioInicial = searchParams.get('oficio') || ''
+
+  // Toda la caja del filtro responde al clic, no solo el texto del selector.
+  const abrirSelector = (id) => {
+    const el = document.getElementById(id)
+    if (!el || el.disabled) return
+    el.focus()
+    if (typeof el.showPicker === 'function') {
+      try {
+        el.showPicker()
+      } catch {
+        el.click()
+      }
+    } else {
+      el.click()
+    }
+  }
+
+  const alClicCaja = (id) => (evento) => {
+    if (evento.target.closest('select, input, button, a')) return
+    abrirSelector(id)
+  }
+
+  const alClicBusqueda = (evento) => {
+    if (evento.target.closest('input, button, a')) return
+    document.getElementById('cat-buscar')?.focus()
+  }
 
   const [perfiles, setPerfiles] = useState([])
   const [meta, setMeta] = useState(null)
@@ -45,10 +72,12 @@ export default function Catalogo() {
   const [filtros, setFiltros] = useState(() => ({
     ...FILTROS_VACIOS,
     buscar: busquedaInicial,
+    oficio: oficioInicial,
   }))
   const [filtrosAplicados, setFiltrosAplicados] = useState(() => ({
     ...FILTROS_VACIOS,
     buscar: busquedaInicial,
+    oficio: oficioInicial,
   }))
 
   // 1. Cargar oficios y estados una sola vez
@@ -171,7 +200,7 @@ export default function Catalogo() {
             </div>
 
             <form className="barra-filtros" onSubmit={handleBuscar}>
-              <div className="filtro-caja filtro-busqueda">
+              <div className="filtro-caja filtro-busqueda" onClick={alClicBusqueda}>
                 <div className="filtro-contenido">
                   <label htmlFor="cat-buscar">BUSCAR</label>
                   <input
@@ -185,7 +214,7 @@ export default function Catalogo() {
                 </div>
               </div>
 
-              <div className="filtro-caja">
+              <div className="filtro-caja" onClick={alClicCaja('cat-oficio')}>
                 <span className="filtro-icono"><LlaveIcono /></span>
                 <div className="filtro-contenido">
                   <label htmlFor="cat-oficio">TIPO DE OFICIO</label>
@@ -203,7 +232,7 @@ export default function Catalogo() {
                 <span className="filtro-chevron"><ChevronIcono /></span>
               </div>
 
-              <div className="filtro-caja">
+              <div className="filtro-caja" onClick={alClicCaja('cat-estado')}>
                 <span className="filtro-icono"><PinIcono /></span>
                 <div className="filtro-contenido">
                   <label htmlFor="cat-estado">ESTADO</label>
@@ -221,7 +250,7 @@ export default function Catalogo() {
                 <span className="filtro-chevron"><ChevronIcono /></span>
               </div>
 
-              <div className="filtro-caja">
+              <div className="filtro-caja" onClick={alClicCaja('cat-municipio')}>
                 <span className="filtro-icono"><PinIcono /></span>
                 <div className="filtro-contenido">
                   <label htmlFor="cat-municipio">MUNICIPIO</label>
@@ -240,7 +269,7 @@ export default function Catalogo() {
                 <span className="filtro-chevron"><ChevronIcono /></span>
               </div>
 
-              <div className="filtro-caja">
+              <div className="filtro-caja" onClick={alClicCaja('cat-reputacion')}>
                 <span className="filtro-icono"><EstrellaFiltroIcono /></span>
                 <div className="filtro-contenido">
                   <label htmlFor="cat-reputacion">REPUTACIÓN</label>
@@ -273,8 +302,9 @@ export default function Catalogo() {
                 <p className="res-ayuda">Usa la búsqueda y los filtros para afinar tus resultados.</p>
               </div>
 
-              <div className="selector-orden">
+              <div className="selector-orden" onClick={alClicCaja('cat-orden')}>
                 <select
+                  id="cat-orden"
                   aria-label="Ordenar resultados"
                   value={orden}
                   onChange={(e) => handleCambioOrden(e.target.value)}

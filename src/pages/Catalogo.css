@@ -42,6 +42,7 @@
   border-radius: 8px;
   padding: 10px 16px;
   flex: 1;
+  cursor: pointer;
 }
 
 .filtro-icono { display: flex; align-items: center; justify-content: center; }
@@ -118,6 +119,7 @@
   padding: 8px 16px;
   border-radius: 8px;
   background: white;
+  cursor: pointer;
 }
 
 .selector-orden select {

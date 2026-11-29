@@ -4,7 +4,7 @@ import { useAccion } from '../../components/ui/useAccion.js'
 import { useConsulta } from '../../components/ui/useConsulta.js'
 import { crearPublicacion, editarPublicacion, listarTiposPublicacion } from '../../services/publicacionesApi.js'
 
-export default function EditarPublicacion({ contratacion, publicacion, refrescar }) {
+export default function EditarPublicacion({ contratacion, publicacion, refrescar, alCrear, mostrarEnlaceVer = true }) {
   const consulta = useConsulta(listarTiposPublicacion)
   const accion = useAccion()
   const navigate = useNavigate()
@@ -25,7 +25,9 @@ export default function EditarPublicacion({ contratacion, publicacion, refrescar
       })
     } else {
       accion.ejecutar(() => crearPublicacion(contratacion, datos), {
-        alCompletar: (trabajo) => navigate(`/portafolio/${trabajo.id_publicacion}`, { state: { mensaje: 'Trabajo publicado. Puedes añadir evidencias.' } }),
+        // En un modal el padre decide qué hacer al crear (sin salir de la vista);
+        // en el portafolio se navega al trabajo recién publicado.
+        alCompletar: alCrear ?? ((trabajo) => navigate(`/portafolio/${trabajo.id_publicacion}`, { state: { mensaje: 'Trabajo publicado. Puedes añadir evidencias.' } })),
         alConflicto: refrescar,
       })
     }
@@ -45,7 +47,7 @@ export default function EditarPublicacion({ contratacion, publicacion, refrescar
         <Avisos error={accion.error} exito={accion.exito} />
         <div className="tj-actions">
           <button className="tj-button" type="submit" disabled={accion.ocupada}>{publicacion ? 'Guardar publicación' : 'Publicar en el portafolio'}</button>
-          {publicacion?.visible && <Link className="tj-button tj-button-secondary" to={`/publicaciones/${publicacion.id_publicacion}`}>Ver publicación</Link>}
+          {publicacion?.visible && mostrarEnlaceVer && <Link className="tj-button tj-button-secondary" to={`/publicaciones/${publicacion.id_publicacion}`}>Ver publicación</Link>}
         </div>
       </form>
     </Resultado>

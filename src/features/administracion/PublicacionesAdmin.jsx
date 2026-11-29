@@ -7,7 +7,7 @@ import {
   ocultarPublicacionAdmin,
 } from '../../services/adminApi.js'
 import { validarMotivoOcultamiento } from '../../utils/validaciones.js'
-import DetallePublicacionModal from './DetallePublicacionModal.jsx'
+import DetallePublicacionModal from '../../components/DetallePublicacionModal.jsx'
 
 export default function PublicacionesAdmin() {
   const [publicaciones, setPublicaciones] = useState([])

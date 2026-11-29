@@ -8,7 +8,7 @@ import {
   resolverReporteAdmin,
 } from '../../services/adminApi.js'
 import { validarResolucionReporte } from '../../utils/validaciones.js'
-import DetallePublicacionModal from './DetallePublicacionModal.jsx'
+import DetallePublicacionModal from '../../components/DetallePublicacionModal.jsx'
 
 const ESTADOS = [
   { id: '', etiqueta: 'Todos los estados' },
