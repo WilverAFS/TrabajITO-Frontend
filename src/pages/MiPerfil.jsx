@@ -276,7 +276,7 @@ if (errorCarga) {
               </div>
               {!usuario.es_administrador && !usuario.tiene_perfil_profesional && (
                 <Link className="mp-enlace-boton" to="/perfil-profesional">
-                  Mi perfil profesional
+                  Ofrecer servicios de trabajador
                 </Link>
               )}
             </div>
