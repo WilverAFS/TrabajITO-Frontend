@@ -58,9 +58,21 @@ export default function PerfilPublico() {
         if (controller.signal.aborted) return
         setPerfil(datosPerfil)
         setTrabajos(Array.isArray(listaTrabajos) ? listaTrabajos : [])
+
       } catch (err) {
         if (err.name !== 'AbortError' && !controller.signal.aborted) {
-          setError(err.message || 'No se pudo cargar la información del trabajador.')
+          if (err.codigo === 'WORKER_NOT_ENABLED') {
+            setError(
+              'Este trabajador aún no tiene habilitado su perfil profesional.',
+            )
+          } else if (err.codigo === 'WORKER_NOT_FOUND') {
+            setError('Trabajador no encontrado.')
+          } else {
+            setError(
+              err.message ||
+              'No se pudo cargar la información del trabajador.',
+            )
+          }
         }
       } finally {
         if (!controller.signal.aborted) setCargando(false)
