@@ -274,6 +274,11 @@ if (errorCarga) {
                 <span>{estadoPerfil}</span>
                 <span>{usuario.activo ? 'Cuenta activa' : 'Cuenta inactiva'}</span>
               </div>
+              {!usuario.es_administrador && !usuario.tiene_perfil_profesional && (
+                <Link className="mp-enlace-boton" to="/perfil-profesional">
+                  Mi perfil profesional
+                </Link>
+              )}
             </div>
           </header>
 

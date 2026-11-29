@@ -405,7 +405,7 @@ function HeaderAutenticado({ botonActivo = 'catalogo' }) {
                 Ver perfil
               </button>
 
-              {!esAdmin && (
+              {!esAdmin && datosUsuario?.tiene_perfil_profesional && (
                 <button
                   type="button"
                   onClick={() => {

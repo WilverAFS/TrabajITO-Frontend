@@ -26,6 +26,7 @@
 .mp-id { font-size: 12px; color: #687e94; padding-bottom: 6px; }
 .mp-acciones { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 23px; }
 .mp-acciones button, .mp-enlace-boton { min-height: 44px; padding: 11px 17px; border: 1px solid #1357a8; border-radius: 10px; background: #155cb5; color: #fff; font-size: 14px; font-weight: 750; cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; justify-content: center; }
+.mp-presentacion .mp-enlace-boton { margin-top: 14px; }
 .mp-acciones button:hover:not(:disabled), .mp-enlace-boton:hover { background: #104988; }
 .mp-acciones button:disabled { opacity: .65; cursor: wait; }
 .mp-acciones .mp-secundario { border-color: #d5e1ee; background: #eff4fa; color: #245583; }

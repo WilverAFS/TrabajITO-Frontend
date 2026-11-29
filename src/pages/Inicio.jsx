@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Link, useNavigate } from 'react-router'
+import { useNavigate } from 'react-router'
 
 import Header from '../components/Header'
 import Footer from '../components/Footer'
@@ -13,12 +13,6 @@ import {
   PinturaIcono,
 } from '../components/Iconos'
 
-import { obtenerUsuarioActual } from '../services/authApi.js'
-import { listarContrataciones } from '../services/contratacionesApi.js'
-import {
-  contarNotificacionesNoLeidas,
-  listarNotificaciones,
-} from '../services/notificacionesApi.js'
 import { listarTrabajadores } from '../services/trabajadoresApi.js'
 import { OFICIOS } from '../data/contenidoInicio.js'
 
@@ -27,65 +21,10 @@ import './Inicio.css'
 export default function Inicio() {
   const navigate = useNavigate()
 
-  const [usuario, setUsuario] = useState(null)
-  const [contrataciones, setContrataciones] = useState([])
-  const [totalContrataciones, setTotalContrataciones] = useState(0)
-  const [notificaciones, setNotificaciones] = useState([])
-  const [noLeidas, setNoLeidas] = useState(0)
-  const [cargandoResumen, setCargandoResumen] = useState(true)
-
   const [busquedaOficio, setBusquedaOficio] = useState('')
   const [destacados, setDestacados] = useState([])
   const [cargandoDestacados, setCargandoDestacados] = useState(true)
   const [errorDestacados, setErrorDestacados] = useState('')
-
-  // Cargar resumen de actividad del usuario autenticado
-  useEffect(() => {
-    const controlador = new AbortController()
-    const opts = { signal: controlador.signal }
-
-    Promise.allSettled([
-      obtenerUsuarioActual({ ...opts, notificarSesion: false }),
-      listarContrataciones({ pagina: 1, porPagina: 3, ...opts }),
-      listarNotificaciones({ pagina: 1, porPagina: 3, ...opts }),
-      contarNotificacionesNoLeidas(opts),
-    ])
-      .then(([resUsuario, resCont, resNotif, resNoLeidas]) => {
-        if (controlador.signal.aborted) return
-
-        if (resUsuario.status === 'fulfilled') {
-          setUsuario(resUsuario.value ?? null)
-        }
-        if (resCont.status === 'fulfilled') {
-          setContrataciones(
-            Array.isArray(resCont.value?.data) ? resCont.value.data : [],
-          )
-          setTotalContrataciones(
-            resCont.value?.meta?.total ?? resCont.value?.data?.length ?? 0,
-          )
-        }
-        if (resNotif.status === 'fulfilled') {
-          setNotificaciones(
-            Array.isArray(resNotif.value?.data) ? resNotif.value.data : [],
-          )
-        }
-        if (resNoLeidas.status === 'fulfilled') {
-          const val = resNoLeidas.value
-          setNoLeidas(
-            typeof val === 'number'
-              ? val
-              : Number(val?.no_leidas ?? val?.count ?? val?.total ?? 0),
-          )
-        }
-      })
-      .finally(() => {
-        if (!controlador.signal.aborted) {
-          setCargandoResumen(false)
-        }
-      })
-
-    return () => controlador.abort()
-  }, [])
 
   // Cargar perfiles destacados del catálogo
   useEffect(() => {
@@ -138,141 +77,12 @@ export default function Inicio() {
     icono: iconosOficio[index],
   }))
 
-  const nombreUsuario =
-    usuario?.nombre || usuario?.nombre_completo || 'de nuevo'
-  const tienePerfil = Boolean(usuario?.tiene_perfil_profesional)
-  const perfilHabilitado = Boolean(usuario?.es_trabajador_habilitado)
-  const estadoPerfilTexto = !tienePerfil
-    ? 'Cuenta de cliente'
-    : perfilHabilitado
-      ? 'Trabajador habilitado'
-      : 'Perfil profesional pendiente'
 
   return (
     <div className="in-pagina">
       <Header estilo="in" botonActivo="inicio" />
 
       <main className="in-contenido-principal">
-        {/* Resumen de actividad del usuario */}
-        <section className="in-resumen-seccion">
-          <div className="in-resumen-encabezado">
-            <div>
-              <h1>Hola, {nombreUsuario}</h1>
-              <p className="in-subtitulo">
-                Aquí tienes el resumen de tu actividad reciente en TrabajITO.
-              </p>
-            </div>
-            <div className="in-resumen-acciones">
-              <Link to="/mi-perfil" className="in-btn-secundario">
-                Mi cuenta
-              </Link>
-              <Link to="/perfil-profesional" className="in-btn-primario">
-                {tienePerfil ? 'Mi perfil profesional' : 'Ofrecer servicios'}
-              </Link>
-            </div>
-          </div>
-
-          <div className="in-resumen-kpis">
-            <div className="in-kpi-card">
-              <span className="in-kpi-etiqueta">Estado de tu cuenta</span>
-              <strong className="in-kpi-valor">
-                {cargandoResumen ? '...' : estadoPerfilTexto}
-              </strong>
-              <Link to="/perfil-profesional" className="in-kpi-enlace">
-                Gestionar perfil →
-              </Link>
-            </div>
-
-            <div className="in-kpi-card">
-              <span className="in-kpi-etiqueta">Contrataciones</span>
-              <strong className="in-kpi-valor">
-                {cargandoResumen ? '...' : totalContrataciones}
-              </strong>
-              <Link to="/contrataciones" className="in-kpi-enlace">
-                Ver contrataciones →
-              </Link>
-            </div>
-
-            <div className="in-kpi-card">
-              <span className="in-kpi-etiqueta">Notificaciones sin leer</span>
-              <strong className="in-kpi-valor">
-                {cargandoResumen ? '...' : noLeidas}
-              </strong>
-              <Link to="/notificaciones" className="in-kpi-enlace">
-                Ver notificaciones →
-              </Link>
-            </div>
-          </div>
-
-          <div className="in-resumen-listas">
-            <div className="in-lista-card">
-              <div className="in-lista-header">
-                <h2>Contrataciones recientes</h2>
-                <Link to="/contrataciones" className="in-btn-enlace">
-                  Ver todas →
-                </Link>
-              </div>
-              {cargandoResumen ? (
-                <p className="in-lista-vacia">Cargando contrataciones...</p>
-              ) : contrataciones.length === 0 ? (
-                <p className="in-lista-vacia">
-                  Aún no tienes contrataciones registradas.
-                </p>
-              ) : (
-                <ul className="in-lista-items">
-                  {contrataciones.map((c) => (
-                    <li key={c.id_contratacion} className="in-lista-item">
-                      <div>
-                        <strong>
-                          Contratación #{c.id_contratacion}
-                        </strong>
-                        <p>{c.descripcion_servicio || 'Sin descripción'}</p>
-                      </div>
-                      <span className="in-pill-estado">
-                        {c.estado?.estado_contratacion ||
-                          c.estado?.nombre ||
-                          'Activa'}
-                      </span>
-                    </li>
-                  ))}
-                </ul>
-              )}
-            </div>
-
-            <div className="in-lista-card">
-              <div className="in-lista-header">
-                <h2>Notificaciones recientes</h2>
-                <Link to="/notificaciones" className="in-btn-enlace">
-                  Ver todas →
-                </Link>
-              </div>
-              {cargandoResumen ? (
-                <p className="in-lista-vacia">Cargando notificaciones...</p>
-              ) : notificaciones.length === 0 ? (
-                <p className="in-lista-vacia">
-                  No tienes notificaciones recientes.
-                </p>
-              ) : (
-                <ul className="in-lista-items">
-                  {notificaciones.map((n) => (
-                    <li key={n.id_notificacion} className="in-lista-item">
-                      <div>
-                        <strong>{n.titulo || 'Notificación'}</strong>
-                        <p>{n.mensaje || ''}</p>
-                      </div>
-                      {!n.leida && (
-                        <span className="in-pill-estado in-pill-nueva">
-                          Nueva
-                        </span>
-                      )}
-                    </li>
-                  ))}
-                </ul>
-              )}
-            </div>
-          </div>
-        </section>
-
         {/* Buscador */}
         <section className="in-buscador-seccion">
           <div className="in-buscador-contenedor">
