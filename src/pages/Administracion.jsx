@@ -1,7 +1,5 @@
 import { useState } from 'react'
 import { useOutletContext } from 'react-router'
-import Header from '../components/Header.jsx'
-import Footer from '../components/Footer.jsx'
 import UsuariosAdmin from '../features/administracion/UsuariosAdmin.jsx'
 import SolicitudesAdmin from '../features/administracion/SolicitudesAdmin.jsx'
 import PublicacionesAdmin from '../features/administracion/PublicacionesAdmin.jsx'
@@ -22,8 +20,6 @@ export default function Administracion() {
 
   return (
     <div className="admin-pagina">
-      <Header botonActivo="administracion" />
-
       <main className="admin-main">
         <section className="admin-contenedor">
           <header className="admin-encabezado">
@@ -59,8 +55,6 @@ export default function Administracion() {
           </div>
         </section>
       </main>
-
-      <Footer className="admin-footer" />
     </div>
   )
 }

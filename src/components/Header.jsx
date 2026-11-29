@@ -174,7 +174,7 @@ function HeaderAutenticado({ botonActivo = 'catalogo' }) {
 
   return (
     <header className="trabajito-header">
-      <Link to={esAdmin ? '/administracion' : '/'} className="logo-container">
+      <Link to={esAdmin ? '/administracion' : obtenerToken() ? '/inicio' : '/'} className="logo-container">
         <img src={logo} alt="TrabajITO" />
       </Link>
 

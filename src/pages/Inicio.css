@@ -8,7 +8,6 @@ html {
   color: #333;
   display: flex;
   flex-direction: column;
-  min-height: 100vh;
 }
 
 /* Estructura del contenido principal */
@@ -322,27 +321,6 @@ html {
 }
 
 /* Ajustes del pie de página */
-.in-footer {
-  margin-top: 0 !important;
-}
-
-/* Ajustes del logo del pie de página */
-.in-footer-logo {
-  filter: none !important;
-  background-color: #ffffff;
-  padding: 0.4rem 0.8rem;
-  border-radius: 8px;
-  height: 38px !important;
-}
-
-.in-footer-logo-texto {
-  max-width: none !important;
-}
-
-.in-footer-logo-texto p {
-  white-space: normal;
-}
-
 /* Adaptación a dispositivos móviles */
 @media (max-width: 900px) {
   .in-contenido-principal {

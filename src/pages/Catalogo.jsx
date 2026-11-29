@@ -1,7 +1,5 @@
 import { useEffect, useState } from 'react'
 import { useSearchParams } from 'react-router'
-import Header from '../components/Header'
-import Footer from '../components/Footer'
 import TarjetaPerfil from '../components/TarjetaPerfil'
 import { Paginacion } from '../components/ui/Interfaz.jsx'
 import {
@@ -163,8 +161,6 @@ export default function Catalogo() {
 
   return (
     <div className="catalogo-pagina">
-      <Header botonActivo="catalogo" />
-
       <main>
         <div className="catalogo-fondo-azul">
           <div className="contenedor-centrado">
@@ -319,8 +315,6 @@ export default function Catalogo() {
           </div>
         </div>
       </main>
-
-      <Footer className="cat-footer" />
     </div>
   )
 }

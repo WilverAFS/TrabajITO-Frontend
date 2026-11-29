@@ -1,8 +1,6 @@
 import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router'
 
-import Header from '../components/Header'
-import Footer from '../components/Footer'
 import TarjetaPerfil from '../components/TarjetaPerfil'
 
 import {
@@ -80,8 +78,6 @@ export default function Inicio() {
 
   return (
     <div className="in-pagina">
-      <Header estilo="in" botonActivo="inicio" />
-
       <main className="in-contenido-principal">
         {/* Buscador */}
         <section className="in-buscador-seccion">
@@ -177,8 +173,6 @@ export default function Inicio() {
           )}
         </section>
       </main>
-
-      <Footer className="in-footer" />
     </div>
   )
 }

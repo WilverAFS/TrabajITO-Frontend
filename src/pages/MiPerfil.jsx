@@ -3,7 +3,6 @@ import { Link } from 'react-router'
 import CampoAuth from '../components/auth/CampoAuth.jsx'
 import { eliminarToken } from '../services/apiClient.js'
 import { actualizarMiCuenta, cambiarMiContrasena, obtenerMiCuenta } from '../services/cuentaApi.js'
-import LayoutAplicacion from '../components/LayoutAplicacion.jsx'
 import {
   comprobarRequisitosContrasena,
   validarConfirmacionContrasena,
@@ -205,21 +204,18 @@ export default function MiPerfil() {
 
 if (cargando) {
   return (
-    <LayoutAplicacion>
-      <main className="mp-pagina">
-        <div className="mp-tarjeta" role="status">
-          Consultando tu perfil en TrabajITO...
-        </div>
-      </main>
-    </LayoutAplicacion>
+    <main className="mp-pagina">
+      <div className="mp-tarjeta" role="status">
+        Consultando tu perfil en TrabajITO...
+      </div>
+    </main>
   )
 }
 
 if (errorCarga) {
   return (
-    <LayoutAplicacion>
-      <main className="mp-pagina">
-        <section className="mp-tarjeta">
+    <main className="mp-pagina">
+      <section className="mp-tarjeta">
           <h1>No pudimos consultar tu perfil</h1>
 
           <p role="alert" className="mp-error">
@@ -236,9 +232,8 @@ if (errorCarga) {
 
             <Link to="/inicio">Volver al inicio</Link>
           </div>
-        </section>
-      </main>
-    </LayoutAplicacion>
+      </section>
+    </main>
   )
 }
   if (!usuario) return null
@@ -252,9 +247,8 @@ if (errorCarga) {
       : 'Sin perfil profesional'
 
   return (
-    <LayoutAplicacion>
-      <main className="mp-pagina">
-        <div className="mp-contenedor">
+    <main className="mp-pagina">
+      <div className="mp-contenedor">
           <nav className="mp-navegacion" aria-label="Volver a la aplicación">
             {usuario.es_administrador ? (
               <Link to="/administracion">← Volver a administración</Link>
@@ -358,8 +352,7 @@ if (errorCarga) {
               )}
             </section>
           </div>
-        </div>
-      </main>
-    </LayoutAplicacion>
+      </div>
+    </main>
   )
 }
