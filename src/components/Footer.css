@@ -67,3 +67,31 @@ footer[class$="-footer"] .footer-enlaces a {
 footer[class$="-footer"] .footer-enlaces a:hover {
   color: white;
 }
+
+/* Enlaces legales y adaptación responsive. */
+footer[class$="-footer"] .footer-abajo {
+  flex-wrap: wrap;
+  gap: 16px;
+}
+
+footer[class$="-footer"] .footer-enlaces {
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+footer[class$="-footer"] .footer-enlaces a:focus-visible {
+  outline: 2px solid #93c5fd;
+  outline-offset: 4px;
+}
+
+@media (max-width: 600px) {
+  footer[class$="-footer"] .footer-abajo {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  footer[class$="-footer"] .footer-logo-seccion p {
+    white-space: normal;
+  }
+}

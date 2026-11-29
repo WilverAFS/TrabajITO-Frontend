@@ -1,4 +1,3 @@
-
 import { useEffect } from 'react'
 import { Link, Navigate, Route, Routes, useNavigate, useOutletContext } from 'react-router'
 
@@ -25,6 +24,9 @@ import Administracion from '../pages/Administracion.jsx'
 import './AppRouter.css'
 import RestablecerContrasena from '../pages/RestablecerContrasena.jsx'
 import RutaProtegida from './RutaProtegida.jsx'
+import TerminosCondiciones from '../pages/TerminosCondiciones.jsx'
+import AvisoPrivacidad from '../pages/AvisoPrivacidad.jsx'
+
 // Mapa de rutas de TrabajITO
 const modulos = [
   { ruta: '/', nombre: 'Presentación', descripcion: 'Página principal de TrabajITO', estado: 'existente' },
@@ -349,6 +351,25 @@ export default function AppRouter() {
           element={
             <ConTitulo titulo="Registro" registro>
               <Registro />
+            </ConTitulo>
+          }
+        />
+
+        {/* Páginas legales de acceso público */}
+        <Route
+          path="/terminos-y-condiciones"
+          element={
+            <ConTitulo titulo="Términos y condiciones">
+              <TerminosCondiciones />
+            </ConTitulo>
+          }
+        />
+
+        <Route
+          path="/aviso-de-privacidad"
+          element={
+            <ConTitulo titulo="Aviso de privacidad">
+              <AvisoPrivacidad />
             </ConTitulo>
           }
         />
