@@ -103,7 +103,7 @@ export function Medio({url, urlBlob = null, nombre = '', icono = 'usuario', clas
   )
 }
 
-export function Dialogo({ titulo, onClose, children }) {
+export function Dialogo({ titulo, onClose, cerrarAlClicFuera = false, children }) {
   const dialogo = useRef(null)
   const id = useId()
   useEffect(() => {
@@ -113,7 +113,12 @@ export function Dialogo({ titulo, onClose, children }) {
   }, [])
 
   return <dialog ref={dialogo} className="tj-dialog" aria-labelledby={id}
-    onCancel={(evento) => { evento.preventDefault(); onClose() }}>
+    onCancel={(evento) => { evento.preventDefault(); onClose() }}
+    onClick={(evento) => {
+      if (cerrarAlClicFuera && evento.target === evento.currentTarget) {
+        onClose()
+      }
+    }}>
     <div className="tj-dialog-top">
       <h2 id={id}>{titulo}</h2>
       <button className="tj-icon-button" type="button" aria-label="Cerrar ventana" onClick={onClose}>
