@@ -73,6 +73,11 @@
   align-items: center;
 }
 
+.perfil-usuario-contenedor {
+  display: flex;
+  align-items: center;
+}
+
 /* Menú Desplegable */
 .menu-desplegable-usuario {
   position: absolute;
