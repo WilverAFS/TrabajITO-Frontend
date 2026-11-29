@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react'
-import { Link } from 'react-router'
+import { Link, useOutletContext } from 'react-router'
 import {
   listarNotificaciones,
   marcarNotificacionComoLeida,
@@ -16,6 +16,7 @@ function fecha(valor) {
 }
 
 export default function Notificaciones() {
+  const { usuario } = useOutletContext()
   const [registros, setRegistros] = useState([])
   const [seleccionada, setSeleccionada] = useState(null)
   const [filtro, setFiltro] = useState('')
@@ -109,7 +110,11 @@ export default function Notificaciones() {
   return (
     <main className="bt-pagina">
       <div className="bt-contenedor">
-        <Link className="bt-volver" to="/inicio">← Volver al inicio</Link>
+        {usuario?.es_administrador ? (
+          <Link className="bt-volver" to="/administracion">← Volver a administración</Link>
+        ) : (
+          <Link className="bt-volver" to="/inicio">← Volver al inicio</Link>
+        )}
 
         <header className="bt-encabezado">
           <span className="bt-etiqueta">Centro de actividad</span>

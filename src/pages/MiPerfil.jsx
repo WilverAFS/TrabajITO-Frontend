@@ -256,7 +256,11 @@ if (errorCarga) {
       <main className="mp-pagina">
         <div className="mp-contenedor">
           <nav className="mp-navegacion" aria-label="Volver a la aplicación">
-            <Link to="/inicio">← Volver al inicio</Link>
+            {usuario.es_administrador ? (
+              <Link to="/administracion">← Volver a administración</Link>
+            ) : (
+              <Link to="/inicio">← Volver al inicio</Link>
+            )}
           </nav>
 
           <header className="mp-encabezado">

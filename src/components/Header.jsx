@@ -1,4 +1,4 @@
-import { useEffect, useState, useCallback } from 'react'
+import { useEffect, useRef, useState, useCallback } from 'react'
 import { Link, NavLink, useNavigate } from 'react-router'
 
 import logo from '../assets/marca-oficial.png'
@@ -30,6 +30,29 @@ function HeaderAutenticado({ botonActivo = 'catalogo' }) {
   const [noLeidas, setNoLeidas] = useState(0)
   const [cargandoNotificaciones, setCargandoNotificaciones] = useState(false)
   const [errorNotificaciones, setErrorNotificaciones] = useState('')
+  const refNotificaciones = useRef(null)
+  const refMenuPerfil = useRef(null)
+
+  // Cerrar la campana y el menú de perfil al hacer clic fuera de ellos.
+  useEffect(() => {
+    const manejarClicFuera = (evento) => {
+      if (
+        refNotificaciones.current &&
+        !refNotificaciones.current.contains(evento.target)
+      ) {
+        setNotificacionesAbiertas(false)
+      }
+      if (
+        refMenuPerfil.current &&
+        !refMenuPerfil.current.contains(evento.target)
+      ) {
+        setMenuAbierto(false)
+      }
+    }
+
+    document.addEventListener('mousedown', manejarClicFuera)
+    return () => document.removeEventListener('mousedown', manejarClicFuera)
+  }, [])
 
   const navigate = useNavigate()
 
@@ -65,7 +88,7 @@ function HeaderAutenticado({ botonActivo = 'catalogo' }) {
 
     try {
       const [respuestaLista, respuestaContador] = await Promise.all([
-        listarNotificaciones({ pagina: 1 }),
+        listarNotificaciones({ pagina: 1, leida: 'false' }),
         contarNotificacionesNoLeidas(),
       ])
 
@@ -255,7 +278,7 @@ function HeaderAutenticado({ botonActivo = 'catalogo' }) {
 
       <div className="usuario-contenedor">
         <div className="iconos-notificacion">
-          <div className="in-notificaciones-contenedor">
+          <div className="in-notificaciones-contenedor" ref={refNotificaciones}>
             <button
               type="button"
               className="in-icono-enlace"
@@ -314,7 +337,7 @@ function HeaderAutenticado({ botonActivo = 'catalogo' }) {
                     !errorNotificaciones &&
                     notificaciones.length === 0 && (
                       <p className="in-notificaciones-vacio">
-                        No tienes notificaciones todavía.
+                        No tienes notificaciones sin leer.
                       </p>
                     )}
 
@@ -362,45 +385,47 @@ function HeaderAutenticado({ botonActivo = 'catalogo' }) {
 
         </div>
 
-        <button
-          className="btn-perfil-usuario"
-          onClick={() => setMenuAbierto(!menuAbierto)}
-        >
-          Bienvenido {usuarioActual}
-          <span style={{ fontSize: '12px', marginLeft: '4px' }}>v</span>
-        </button>
+        <div className="perfil-usuario-contenedor" ref={refMenuPerfil}>
+          <button
+            className="btn-perfil-usuario"
+            onClick={() => setMenuAbierto(!menuAbierto)}
+          >
+            Bienvenido {usuarioActual}
+            <span style={{ fontSize: '12px', marginLeft: '4px' }}>v</span>
+          </button>
 
-        {menuAbierto && (
-          <div className="menu-desplegable-usuario">
-            <button
-              onClick={() => {
-                setMenuAbierto(false)
-                navigate('/mi-perfil')
-              }}
-            >
-              Ver perfil
-            </button>
-
-            {!esAdmin && (
+          {menuAbierto && (
+            <div className="menu-desplegable-usuario">
               <button
-                type="button"
                 onClick={() => {
                   setMenuAbierto(false)
-                  navigate('/perfil-profesional')
+                  navigate('/mi-perfil')
                 }}
               >
-                Mi perfil profesional
+                Ver perfil
               </button>
-            )}
 
-            <button
-              onClick={manejarCerrarSesion}
-              disabled={cerrando}
-            >
-              {cerrando ? 'Cerrando...' : 'Cerrar sesión'}
-            </button>
-          </div>
-        )}
+              {!esAdmin && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setMenuAbierto(false)
+                    navigate('/perfil-profesional')
+                  }}
+                >
+                  Mi perfil profesional
+                </button>
+              )}
+
+              <button
+                onClick={manejarCerrarSesion}
+                disabled={cerrando}
+              >
+                {cerrando ? 'Cerrando...' : 'Cerrar sesión'}
+              </button>
+            </div>
+          )}
+        </div>
       </div>
     </header>
   )

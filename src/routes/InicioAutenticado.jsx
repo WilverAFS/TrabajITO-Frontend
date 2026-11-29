@@ -1,6 +1,6 @@
 
 import { useCallback, useEffect, useState } from 'react'
-import { Link, Outlet, useLocation, useNavigate } from 'react-router'
+import { Link, Navigate, Outlet, useLocation, useNavigate } from 'react-router'
 import Inicio from '../pages/Inicio.jsx'
 import { obtenerToken } from '../services/apiClient.js'
 import { cerrarSesion, obtenerUsuarioActual } from '../services/authApi.js'
@@ -84,6 +84,10 @@ export default function InicioAutenticado() {
   }
 
   if (location.pathname === '/inicio') {
+    if (usuario.es_administrador) {
+      return <Navigate to="/administracion" replace />
+    }
+
     return (
       <Inicio
         cerrarSesion={manejarCerrarSesion}

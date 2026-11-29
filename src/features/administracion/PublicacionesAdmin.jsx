@@ -6,6 +6,7 @@ import {
   obtenerPublicacionAdmin,
   ocultarPublicacionAdmin,
 } from '../../services/adminApi.js'
+import { validarMotivoOcultamiento } from '../../utils/validaciones.js'
 
 export default function PublicacionesAdmin() {
   const [publicaciones, setPublicaciones] = useState([])
@@ -16,7 +17,15 @@ export default function PublicacionesAdmin() {
   const [error, setError] = useState('')
   const [mensaje, setMensaje] = useState('')
   const [pubAOcultar, setPubAOcultar] = useState(null)
+  const [motivo, setMotivo] = useState('')
+  const [errorMotivo, setErrorMotivo] = useState('')
   const [procesando, setProcesando] = useState(false)
+
+  const cerrarDialogoOcultar = () => {
+    setPubAOcultar(null)
+    setMotivo('')
+    setErrorMotivo('')
+  }
 
   useEffect(() => {
     const controller = new AbortController()
@@ -81,18 +90,23 @@ export default function PublicacionesAdmin() {
 
   const handleConfirmarOcultar = async () => {
     if (!pubAOcultar) return
+    const errorValidacion = validarMotivoOcultamiento(motivo)
+    if (errorValidacion) {
+      setErrorMotivo(errorValidacion)
+      return
+    }
     setProcesando(true)
     setError('')
     setMensaje('')
     try {
-      await ocultarPublicacionAdmin(pubAOcultar.id_publicacion)
+      await ocultarPublicacionAdmin(pubAOcultar.id_publicacion, motivo)
       setPublicaciones((prev) =>
         prev.map((p) =>
           p.id_publicacion === pubAOcultar.id_publicacion ? { ...p, visible: false } : p,
         ),
       )
       setMensaje(`Publicación #${pubAOcultar.id_publicacion} ocultada correctamente.`)
-      setPubAOcultar(null)
+      cerrarDialogoOcultar()
     } catch (err) {
       setError(err.message || 'No se pudo ocultar la publicación.')
     } finally {
@@ -206,18 +220,37 @@ export default function PublicacionesAdmin() {
       {pubAOcultar && (
         <Dialogo
           titulo="Confirmar ocultamiento"
-          onClose={() => setPubAOcultar(null)}
+          onClose={cerrarDialogoOcultar}
         >
           <p>
             ¿Seguro que deseas ocultar la publicación{' '}
             <strong>{pubAOcultar.titulo}</strong> (#{pubAOcultar.id_publicacion})? Dejará de
             ser visible para el público.
           </p>
+          <div>
+            <label htmlFor="motivo-ocultar">Motivo del ocultamiento</label>
+            <textarea
+              id="motivo-ocultar"
+              className="admin-textarea"
+              rows="3"
+              maxLength="1000"
+              placeholder="Escribe el motivo (mínimo 5 caracteres)..."
+              value={motivo}
+              onChange={(e) => {
+                setMotivo(e.target.value)
+                if (errorMotivo) setErrorMotivo('')
+              }}
+            />
+            {errorMotivo && (
+              <p className="admin-alerta admin-alerta-error" role="alert">{errorMotivo}</p>
+            )}
+            <small>El motivo se envía al trabajador en su notificación.</small>
+          </div>
           <div className="admin-modal-acciones">
             <button
               type="button"
               className="admin-btn"
-              onClick={() => setPubAOcultar(null)}
+              onClick={cerrarDialogoOcultar}
             >
               Cancelar
             </button>
