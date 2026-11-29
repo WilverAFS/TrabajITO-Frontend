@@ -96,10 +96,30 @@ export function rechazarSolicitudHabilitacion(id, comentario_revision) {
 }
 
 // --- WI-5002: Moderación de publicaciones ---
-export function ocultarPublicacionAdmin(id) {
+export function listarPublicacionesAdmin({
+  pagina = 1,
+  per_page = 15,
+  visible,
+  buscar,
+  signal,
+} = {}) {
+  const params = { page: pagina, per_page }
+  if (visible !== undefined && visible !== '') params.visible = visible
+  if (buscar) params.buscar = buscar
+
+  return solicitud('/admin/publicaciones', {
+    params,
+    autenticado: true,
+    conMeta: true,
+    signal,
+  })
+}
+
+export function ocultarPublicacionAdmin(id, motivo) {
   return solicitud(`/admin/publicaciones/${encodeURIComponent(id)}/ocultar`, {
     method: 'PATCH',
     autenticado: true,
+    data: { motivo: motivo.trim() },
   })
 }
 export function obtenerPublicacionAdmin(id, { signal } = {}) {

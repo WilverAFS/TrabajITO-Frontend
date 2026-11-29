@@ -47,6 +47,20 @@ export function validarResolucionReporte(texto = '') {
   return ''
 }
 
+export function validarMotivoOcultamiento(texto = '') {
+  const limpio = String(texto).trim()
+  if (!limpio) {
+    return 'Debes indicar el motivo del ocultamiento.'
+  }
+  if (limpio.length < 5) {
+    return 'El motivo debe tener al menos 5 caracteres.'
+  }
+  if (limpio.length > 1000) {
+    return 'El motivo no puede superar los 1000 caracteres.'
+  }
+  return ''
+}
+
 
 /**
  * Reglas compartidas de datos personales.

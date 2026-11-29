@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router'
 import {
+  listarPublicacionesAdmin,
   listarReportesAdmin,
   listarSolicitudesHabilitacionAdmin,
   listarUsuariosAdmin,
@@ -11,6 +12,7 @@ export default function ResumenAdmin({ onIrAPestana }) {
     usuarios: 0,
     solicitudesPendientes: 0,
     reportesPendientes: 0,
+    publicacionesOcultas: 0,
   })
   const [cargando, setCargando] = useState(true)
   const [error, setError] = useState('')
@@ -32,12 +34,14 @@ export default function ResumenAdmin({ onIrAPestana }) {
         id_estado: 1,
         signal: controller.signal,
       }),
+      listarPublicacionesAdmin({ pagina: 1, per_page: 1, signal: controller.signal }),
     ])
-      .then(([resUsuarios, resSolicitudes, resReportes]) => {
+      .then(([resUsuarios, resSolicitudes, resReportes, resPublicaciones]) => {
         setConteos({
           usuarios: resUsuarios?.meta?.total ?? 0,
           solicitudesPendientes: resSolicitudes?.meta?.total ?? 0,
           reportesPendientes: resReportes?.meta?.total ?? 0,
+          publicacionesOcultas: resPublicaciones?.meta?.total_ocultas ?? 0,
         })
         setError('')
       })
@@ -96,8 +100,9 @@ export default function ResumenAdmin({ onIrAPestana }) {
           onClick={() => onIrAPestana('publicaciones')}
         >
           <span className="admin-kpi-etiqueta">Publicaciones ocultas</span>
-          <strong className="admin-kpi-valor">N/D</strong>
-          <small>Requiere GET /admin/publicaciones</small>
+          <strong className="admin-kpi-valor">
+            {cargando ? '...' : conteos.publicacionesOcultas}
+          </strong>
         </button>
       </div>
 
