@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { Opinion, TarjetaTrabajo } from '../features/portafolio/ContenidoTrabajo.jsx'
+import { fechaLegible } from './ui/formatos.js'
 import './ColumnaPrincipal.css'
 
 export default function ColumnaPrincipal({ perfil, trabajos = [] }) {
@@ -40,6 +41,13 @@ export default function ColumnaPrincipal({ perfil, trabajos = [] }) {
         >
           Opiniones ({totalValoraciones})
         </button>
+        <button
+          type="button"
+          className={`tab-item ${tabActiva === 'certificados' ? 'activa' : ''}`}
+          onClick={() => setTabActiva('certificados')}
+        >
+          Certificados ({certificados.length})
+        </button>
       </div>
 
       {tabActiva === 'informacion' && (
@@ -65,21 +73,29 @@ export default function ColumnaPrincipal({ perfil, trabajos = [] }) {
               )}
             </div>
           </div>
-
-          {certificados.length > 0 && (
-            <div className="seccion-habilidades">
-              <h2>Certificados verificados</h2>
-              <div className="habilidades-chips">
-                {certificados.map((cert) => (
-                  <span key={cert.id_certificado} className="chip-habilidad">
-                    ✓ {cert.nombre}
-                    {cert.institucion_emisora ? ` — ${cert.institucion_emisora}` : ''}
-                  </span>
-                ))}
-              </div>
-            </div>
-          )}
         </>
+      )}
+
+      {tabActiva === 'certificados' && (
+        <div className="seccion-habilidades">
+          <h2>Certificados verificados</h2>
+          {certificados.length > 0 ? (
+            <div className="tj-stack">
+              {certificados.map((cert) => (
+                <div key={cert.id_certificado}>
+                  <strong>✓ {cert.nombre}</strong>
+                  <p className="texto-bio">
+                    {cert.institucion_emisora}
+                    {cert.fecha_emision ? ` · Emitido: ${fechaLegible(cert.fecha_emision)}` : ''}
+                    {cert.fecha_vencimiento ? ` · Vence: ${fechaLegible(cert.fecha_vencimiento)}` : ''}
+                  </p>
+                </div>
+              ))}
+            </div>
+          ) : (
+            <p className="texto-bio">Este trabajador aún no tiene certificados verificados.</p>
+          )}
+        </div>
       )}
 
       {(tabActiva === 'informacion' || tabActiva === 'trabajos') && (

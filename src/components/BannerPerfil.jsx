@@ -1,8 +1,9 @@
 import { Link } from 'react-router'
 import { Medio } from './ui/Interfaz.jsx'
+import { BanderaIcono } from './Iconos.jsx'
 import './BannerPerfil.css'
 
-export default function BannerPerfil({ perfil, esPropio = false, onContratar }) {
+export default function BannerPerfil({ perfil, esPropio = false, onContratar, onReportar }) {
   const nombreCompleto = perfil.usuario?.nombre_completo || 'Trabajador'
   const totalValoraciones = Number(perfil.total_valoraciones || 0)
   const promedio =
@@ -70,13 +71,24 @@ export default function BannerPerfil({ perfil, esPropio = false, onContratar }) 
                 Gestionar portafolio
               </Link>
             ) : (
-              <button
-                type="button"
-                className="btn-contratar-azul"
-                onClick={onContratar}
-              >
-                Contratar
-              </button>
+              <>
+                <button
+                  type="button"
+                  className="btn-contratar-azul"
+                  onClick={onContratar}
+                >
+                  Contratar
+                </button>
+                <button
+                  type="button"
+                  className="btn-reportar"
+                  aria-label="Reportar perfil"
+                  title="Reportar perfil"
+                  onClick={onReportar}
+                >
+                  <BanderaIcono /> Reportar
+                </button>
+              </>
             )}
           </div>
         </div>

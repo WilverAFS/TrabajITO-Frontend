@@ -1,13 +1,16 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router'
 import CampoAuth from '../components/auth/CampoAuth.jsx'
+import { Dialogo, Medio } from '../components/ui/Interfaz.jsx'
+import { useArchivoBackend } from '../components/ui/useArchivoBackend.js'
 import { eliminarToken } from '../services/apiClient.js'
-import { actualizarMiCuenta, cambiarMiContrasena, obtenerMiCuenta } from '../services/cuentaApi.js'
+import { actualizarMiCuenta, cambiarMiContrasena, eliminarFotoPerfil, obtenerMiCuenta, subirFotoPerfil } from '../services/cuentaApi.js'
 import {
   comprobarRequisitosContrasena,
   validarConfirmacionContrasena,
   validarContrasenaNueva,
   validarCorreoElectronico,
+  validarFotoPerfil,
   validarNombreEspanol,
   validarTelefono,
 } from '../utils/validaciones.js'
@@ -83,6 +86,22 @@ export default function MiPerfil() {
   const [claveActualizada, setClaveActualizada] = useState(false)
   const [errorClave, setErrorClave] = useState('')
   const [erroresClave, setErroresClave] = useState({})
+
+  const [archivoFoto, setArchivoFoto] = useState(null)
+  const [claveFoto, setClaveFoto] = useState(0)
+  const [subiendoFoto, setSubiendoFoto] = useState(false)
+  const [eliminandoFoto, setEliminandoFoto] = useState(false)
+  const [confirmarEliminarFoto, setConfirmarEliminarFoto] = useState(false)
+  const [mensajeFoto, setMensajeFoto] = useState('')
+  const [errorFoto, setErrorFoto] = useState('')
+  const [versionFoto, setVersionFoto] = useState(0)
+  // La foto es privada para clientes y administradores: se descarga con
+  // el token. El parámetro v= fuerza la recarga tras subir o eliminarla,
+  // porque la URL de la foto no cambia.
+  const foto = useArchivoBackend(
+    usuario?.foto_url ? `${usuario.foto_url}${usuario.foto_url.includes('?') ? '&' : '?'}v=${versionFoto}` : null,
+    { privado: Boolean(usuario?.foto_url) },
+  )
 
   useEffect(() => {
     const controlador = new AbortController()
@@ -202,6 +221,54 @@ export default function MiPerfil() {
     }
   }
 
+  function elegirFoto(evento) {
+    const archivo = evento.target.files?.[0] ?? null
+    setErrorFoto(archivo ? validarFotoPerfil(archivo) : '')
+    setArchivoFoto(archivo)
+    setMensajeFoto('')
+  }
+
+  async function subirFoto(evento) {
+    evento.preventDefault()
+    if (subiendoFoto || !archivoFoto) return
+    const error = validarFotoPerfil(archivoFoto)
+    if (error) {
+      setErrorFoto(error)
+      return
+    }
+    setErrorFoto('')
+    setMensajeFoto('')
+    setSubiendoFoto(true)
+    try {
+      const cuentaActualizada = await subirFotoPerfil(archivoFoto)
+      setUsuario(cuentaActualizada)
+      setArchivoFoto(null)
+      setClaveFoto((anterior) => anterior + 1)
+      setVersionFoto((anterior) => anterior + 1)
+      setMensajeFoto('Tu fotografía se actualizó correctamente.')
+    } catch (error) {
+      if (error.status !== 401) setErrorFoto(error.message || 'No se pudo subir la fotografía.')
+    } finally {
+      setSubiendoFoto(false)
+    }
+  }
+
+  async function eliminarFoto() {
+    if (eliminandoFoto) return
+    setEliminandoFoto(true)
+    try {
+      const cuentaActualizada = await eliminarFotoPerfil()
+      setUsuario(cuentaActualizada)
+      setVersionFoto((anterior) => anterior + 1)
+      setMensajeFoto('Tu fotografía se eliminó correctamente.')
+      setConfirmarEliminarFoto(false)
+    } catch (error) {
+      if (error.status !== 401) setErrorFoto(error.message || 'No se pudo eliminar la fotografía.')
+    } finally {
+      setEliminandoFoto(false)
+    }
+  }
+
 if (cargando) {
   return (
     <main className="mp-pagina">
@@ -258,7 +325,11 @@ if (errorCarga) {
           </nav>
 
           <header className="mp-encabezado">
-            <div className="mp-avatar" aria-hidden="true">{iniciales || 'U'}</div>
+            {usuario.foto_url ? (
+              <Medio url={null} urlBlob={foto.url} nombre={`${usuario.nombre} ${usuario.apellido}`} className="mp-avatar-foto" />
+            ) : (
+              <div className="mp-avatar" aria-hidden="true">{iniciales || 'U'}</div>
+            )}
             <div className="mp-presentacion">
               <span className="mp-categoria">Mi cuenta</span>
               <h1>{usuario.nombre} {usuario.apellido}</h1>
@@ -275,6 +346,74 @@ if (errorCarga) {
               )}
             </div>
           </header>
+
+          <section className="mp-tarjeta mp-foto-tarjeta" aria-labelledby="mp-foto-titulo">
+            <div className="mp-tarjeta-cabecera">
+              <div>
+                <h2 id="mp-foto-titulo">Fotografía de perfil</h2>
+                <p>JPG, JPEG, PNG o WebP, máximo 5 MB. Se muestra en tu perfil y en tu cuenta.</p>
+              </div>
+            </div>
+            <div className="mp-foto-contenido">
+              {usuario.foto_url ? (
+                <Medio url={null} urlBlob={foto.url} nombre={`${usuario.nombre} ${usuario.apellido}`} className="mp-foto-vista" />
+              ) : (
+                <div className="mp-avatar" aria-hidden="true">{iniciales || 'U'}</div>
+              )}
+              <form onSubmit={subirFoto} className="mp-foto-formulario" noValidate>
+                <CampoAuth
+                  key={claveFoto}
+                  etiqueta="Elegir fotografía"
+                  id="mp-foto"
+                  name="foto"
+                  tipo="file"
+                  accept="image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp"
+                  onChange={elegirFoto}
+                  claseGrupo="mp-campo"
+                  claseControl="mp-campo-control"
+                  claseError="mp-error-campo"
+                  required={false}
+                />
+                {archivoFoto && <p className="mp-foto-nombre">{archivoFoto.name}</p>}
+                {errorFoto && <p className="mp-error" role="alert">{errorFoto}</p>}
+                {mensajeFoto && <p className="mp-exito" role="status">{mensajeFoto}</p>}
+                <div className="mp-acciones">
+                  <button type="submit" disabled={subiendoFoto || !archivoFoto || Boolean(errorFoto)}>
+                    {subiendoFoto ? 'Subiendo…' : 'Subir fotografía'}
+                  </button>
+                  {usuario.foto_url && (
+                    <button
+                      type="button"
+                      className="mp-secundario"
+                      disabled={eliminandoFoto}
+                      onClick={() => setConfirmarEliminarFoto(true)}
+                    >
+                      Eliminar fotografía
+                    </button>
+                  )}
+                </div>
+              </form>
+            </div>
+            {confirmarEliminarFoto && (
+              <Dialogo titulo="Eliminar fotografía" onClose={() => { if (!eliminandoFoto) setConfirmarEliminarFoto(false) }}>
+                <p>¿Eliminar tu fotografía de perfil? Volverás a ver tus iniciales hasta que subas otra.</p>
+                {errorFoto && <p className="mp-error" role="alert">{errorFoto}</p>}
+                <div className="mp-acciones">
+                  <button
+                    type="button"
+                    className="mp-secundario"
+                    disabled={eliminandoFoto}
+                    onClick={() => setConfirmarEliminarFoto(false)}
+                  >
+                    Cancelar
+                  </button>
+                  <button type="button" disabled={eliminandoFoto} onClick={eliminarFoto}>
+                    {eliminandoFoto ? 'Eliminando…' : 'Sí, eliminar'}
+                  </button>
+                </div>
+              </Dialogo>
+            )}
+          </section>
 
           <div className="mp-grid">
             <section className="mp-tarjeta" aria-labelledby="mp-datos-titulo">

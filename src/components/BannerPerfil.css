@@ -85,6 +85,26 @@
   background-color: #1d4ed8;
 }
 
+.btn-reportar {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-left: 10px;
+  background-color: transparent;
+  color: #64748b;
+  border: 1px solid #cbd5e1;
+  padding: 10px 16px;
+  border-radius: 8px;
+  font-weight: 600;
+  font-size: 15px;
+  cursor: pointer;
+}
+
+.btn-reportar:hover {
+  color: #b91c1c;
+  border-color: #b91c1c;
+}
+
 @media (max-width: 768px) {
   .cabecera-perfil-figma {
     flex-direction: column;

@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react'
-import { Link, useLocation, useParams, useOutletContext } from 'react-router'
+import { Link, useLocation, useNavigate, useParams, useOutletContext } from 'react-router'
 import { Avisos, CabeceraPagina, Campo, Dialogo, Resultado } from '../../components/ui/Interfaz.jsx'
+import { BanderaIcono } from '../../components/Iconos.jsx'
+import ModalReporte from '../../components/ModalReporte.jsx'
 import { fechaLegible } from '../../components/ui/formatos.js'
 import { useAccion } from '../../components/ui/useAccion.js'
 import { useConsulta } from '../../components/ui/useConsulta.js'
@@ -169,6 +171,8 @@ export function DetallePublicacion({ edicion = false }) {
   const { id } = useParams()
   const { usuario } = useOutletContext() ?? {}
   const { state } = useLocation()
+  const navigate = useNavigate()
+  const [modalReporte, setModalReporte] = useState(false)
   const consulta = useConsulta(obtenerPublicacion, { id, privada: Boolean(usuario) })
   const trabajo = consulta.datos
 
@@ -227,11 +231,31 @@ export function DetallePublicacion({ edicion = false }) {
 
   const acceso = !edicion || Number(trabajo?.trabajador?.id_trabajador) === Number(usuario?.id_trabajador)
   const regreso = edicion ? '/portafolio' : trabajo?.trabajador ? `/perfiles/${trabajo.trabajador.id_trabajador}#portafolio` : '/catalogo'
+  // Esta vista es pública (fuera del shell): el usuario del contexto no
+  // existe aquí, así que la propiedad se confirma con la sesión cargada
+  // para la elegibilidad. Sin sesión la bandera se muestra de inmediato
+  // y el clic lleva a /login.
+  const esPropia = Number(trabajo?.trabajador?.id_trabajador) === Number(usuario?.id_trabajador)
+    || Number(trabajo?.trabajador?.id_trabajador) === Number(usuarioSesion?.id_trabajador)
+  const sesionResuelta = !obtenerToken() || Boolean(usuario || usuarioSesion)
+
+  function handleReportar() {
+    if (!obtenerToken()) {
+      navigate('/login')
+      return
+    }
+    setModalReporte(true)
+  }
 
   return <>
     <CabeceraPagina titulo={acceso && trabajo ? trabajo.titulo : edicion ? 'Gestionar publicación' : 'Trabajo publicado'}
       descripcion={acceso && trabajo ? `${trabajo.trabajador?.nombre_completo || ''} · ${fechaLegible(trabajo.fecha_publicacion)}` : undefined}
-      volver={{ to: regreso, texto: edicion ? 'Volver a mi portafolio' : 'Volver al catálogo o perfil' }} />
+      volver={{ to: regreso, texto: edicion ? 'Volver a mi portafolio' : 'Volver al catálogo o perfil' }}
+      acciones={!edicion && trabajo && sesionResuelta && !esPropia ? (
+        <button type="button" className="tj-icon-button" aria-label="Reportar publicación" title="Reportar publicación" onClick={handleReportar}>
+          <BanderaIcono />
+        </button>
+      ) : undefined} />
     <div className="tj-container tj-section tj-stack">
       <Resultado consulta={consulta} vacio={trabajo && !acceso ? 'Solo quien publicó este trabajo puede editarlo.' : ''}>
         {trabajo && acceso && (
@@ -304,6 +328,15 @@ export function DetallePublicacion({ edicion = false }) {
                 onGuardada={() => {
                   consulta.refrescar()
                 }}
+              />
+            )}
+
+            {modalReporte && (
+              <ModalReporte
+                tipoObjetivo="PUBLICACION"
+                idObjetivo={trabajo.id_publicacion}
+                titulo="Reportar publicación"
+                onClose={() => setModalReporte(false)}
               />
             )}
           </>
