@@ -1,3 +1,45 @@
+export function validarFotoPerfil(archivo) {
+  if (!archivo) {
+    return 'Selecciona una fotografía.'
+  }
+  const tiposPermitidos = ['image/jpeg', 'image/png', 'image/webp']
+  if (!tiposPermitidos.includes(archivo.type)) {
+    return 'Solo se permiten imágenes JPEG, PNG o WebP.'
+  }
+  if (archivo.size > 5 * 1024 * 1024) {
+    return 'La fotografía no puede superar los 5 MB.'
+  }
+  return ''
+}
+
+export function validarMotivoReporte(texto = '') {
+  const limpio = String(texto).trim()
+  if (!limpio) {
+    return 'Indica el motivo del reporte.'
+  }
+  if (limpio.length < 3) {
+    return 'El motivo debe contener al menos 3 caracteres.'
+  }
+  if (limpio.length > 150) {
+    return 'El motivo no puede superar los 150 caracteres.'
+  }
+  return ''
+}
+
+export function validarDescripcionReporte(texto = '') {
+  const limpio = String(texto).trim()
+  if (!limpio) {
+    return 'Describe lo que observaste.'
+  }
+  if (limpio.length < 10) {
+    return 'La descripción debe contener al menos 10 caracteres.'
+  }
+  if (limpio.length > 2000) {
+    return 'La descripción no puede superar los 2000 caracteres.'
+  }
+  return ''
+}
+
 export function validarBusqueda(texto = '') {
   const limpio = String(texto).trim()
   if (limpio.length > 150) {

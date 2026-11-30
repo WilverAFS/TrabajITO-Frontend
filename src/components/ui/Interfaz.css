@@ -87,7 +87,7 @@ fieldset { min-width: 0; }
 .tj-media { display: grid; place-items: center; background: #e8f0fc; color: #2455a0; overflow: hidden; }
 .tj-media > img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .tj-media > span { font-weight: 700; font-size: clamp(18px, 3vw, 34px); }
-.tj-dialog { width: min(640px, calc(100% - 32px)); max-height: calc(100% - 32px); padding: clamp(18px, 4vw, 32px); border: 1px solid #ccd9e8; border-radius: 20px; color: var(--tj-ink); }
+.tj-dialog { width: min(640px, calc(100% - 32px)); max-height: calc(100% - 32px); overflow-y: auto; padding: clamp(18px, 4vw, 32px); border: 1px solid #ccd9e8; border-radius: 20px; color: var(--tj-ink); }
 .tj-dialog::backdrop { background: rgb(13 37 66 / 56%); }
 .tj-dialog-top { display: flex; justify-content: space-between; align-items: start; gap: 12px; }
 .tj-dialog-top h2 { line-height: 1.2; font-size: clamp(22px, 4vw, 28px); margin: 4px 0 14px; }

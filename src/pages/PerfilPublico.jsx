@@ -3,6 +3,7 @@ import { useParams, useNavigate } from 'react-router'
 import Header from '../components/Header'
 import Footer from '../components/Footer'
 import BannerPerfil from '../components/BannerPerfil'
+import ModalReporte from '../components/ModalReporte'
 import ColumnaPrincipal from '../components/ColumnaPrincipal'
 import SidebarPerfil from '../components/SidebarPerfil'
 import ModalContratar from '../components/ModalContratar'
@@ -20,6 +21,7 @@ export default function PerfilPublico() {
   const [trabajos, setTrabajos] = useState([])
   const [usuarioActual, setUsuarioActual] = useState(null)
   const [modalAbierto, setModalAbierto] = useState(false)
+  const [modalReporte, setModalReporte] = useState(false)
   const [cargando, setCargando] = useState(true)
   const [error, setError] = useState('')
 
@@ -104,6 +106,14 @@ export default function PerfilPublico() {
     setModalAbierto(true)
   }
 
+  const handleReportar = () => {
+    if (!obtenerToken()) {
+      navigate('/login')
+      return
+    }
+    setModalReporte(true)
+  }
+
   return (
     <>
       <Header botonActivo="catalogo" />
@@ -126,6 +136,7 @@ export default function PerfilPublico() {
               perfil={perfil}
               esPropio={esPropio}
               onContratar={handleContratar}
+              onReportar={handleReportar}
             />
 
             <div className="contenedor-perfil seccion-inferior-figma">
@@ -139,6 +150,15 @@ export default function PerfilPublico() {
               <ModalContratar
                 trabajador={perfil}
                 onClose={() => setModalAbierto(false)}
+              />
+            )}
+
+            {modalReporte && (
+              <ModalReporte
+                tipoObjetivo="PERFIL"
+                idObjetivo={perfil.id_trabajador}
+                titulo="Reportar perfil profesional"
+                onClose={() => setModalReporte(false)}
               />
             )}
           </>

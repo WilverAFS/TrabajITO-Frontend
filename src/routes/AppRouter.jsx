@@ -7,6 +7,7 @@ import Registro from '../pages/Registro.jsx'
 import Recuperacion from '../pages/Recuperacion.jsx'
 import MiPerfil from '../pages/MiPerfil.jsx'
 import Catalogo from '../pages/Catalogo.jsx'
+import Inicio from '../pages/Inicio.jsx'
 import PerfilProfesional from '../pages/PerfilProfesional.jsx'
 import PortafolioLayout from './PortafolioLayout.jsx'
 import { PortafolioPropio, DetallePublicacion } from '../features/portafolio/Portafolio.jsx'
@@ -23,7 +24,6 @@ import { EVENTO_SESION_EXPIRADA, obtenerToken } from '../services/apiClient.js'
 import Administracion from '../pages/Administracion.jsx'
 import './AppRouter.css'
 import RestablecerContrasena from '../pages/RestablecerContrasena.jsx'
-import RutaProtegida from './RutaProtegida.jsx'
 import TerminosCondiciones from '../pages/TerminosCondiciones.jsx'
 import AvisoPrivacidad from '../pages/AvisoPrivacidad.jsx'
 
@@ -184,16 +184,6 @@ function AccesoRestringido({
 }
 
 // Protege la bandeja de solicitudes según los permisos devueltos por /me.
-function InicioPorRol() {
-  const { usuario } = useOutletContext()
-
-  if (usuario?.es_administrador) {
-    return <Navigate to="/administracion" replace />
-  }
-
-  return null
-}
-
 function SolicitudesProtegidas() {
   const { usuario } = useOutletContext()
 
@@ -401,26 +391,6 @@ export default function AppRouter() {
           }
         />
         
-        {/* Catálogo */}
-        <Route
-          path="/catalogo"
-          element={
-            <ConTitulo titulo="Catálogo de profesionales">
-              <Catalogo />
-            </ConTitulo>
-          }
-        />
-
-        {/* Ruta pública de búsqueda de trabajadores */}
-        <Route
-          path="/buscar"
-          element={
-            <ConTitulo titulo="Catálogo de profesionales">
-              <Catalogo />
-            </ConTitulo>
-          }
-        />
-
         {/* Perfil público */}
         <Route
           path="/perfiles/:id"
@@ -448,18 +418,31 @@ export default function AppRouter() {
           }
         />
 
-        {/* Rutas que requieren sesión */}
+        {/* Shell de la aplicación: header y footer persistentes; el
+            catálogo es público y vive dentro del shell para que al
+            navegar entre /inicio y /catalogo solo cambie el contenido. */}
+        <Route element={<InicioAutenticado />}>
+          <Route
+            path="/catalogo"
+            element={
+              <ConTitulo titulo="Catálogo de profesionales">
+                <Catalogo />
+              </ConTitulo>
+            }
+          />
 
-        <Route
-          element={
-            <RutaProtegida>
-              <InicioAutenticado />
-            </RutaProtegida>
-          }
-        >
+          <Route
+            path="/buscar"
+            element={
+              <ConTitulo titulo="Catálogo de profesionales">
+                <Catalogo />
+              </ConTitulo>
+            }
+          />
+
           <Route
             path="/inicio"
-            element={<InicioPorRol />}
+            element={<Inicio />}
           />
 
           <Route

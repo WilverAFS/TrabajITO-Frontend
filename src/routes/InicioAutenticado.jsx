@@ -1,9 +1,11 @@
-
 import { useCallback, useEffect, useState } from 'react'
 import { Link, Navigate, Outlet, useLocation, useNavigate } from 'react-router'
-import Inicio from '../pages/Inicio.jsx'
+import LayoutAplicacion from '../components/LayoutAplicacion.jsx'
 import { obtenerToken } from '../services/apiClient.js'
 import { cerrarSesion, obtenerUsuarioActual } from '../services/authApi.js'
+
+// Rutas del shell que no requieren sesión (el catálogo es público).
+const RUTAS_PUBLICAS = ['/catalogo', '/buscar']
 
 export default function InicioAutenticado() {
   const navigate = useNavigate()
@@ -13,9 +15,10 @@ export default function InicioAutenticado() {
   const [error, setError] = useState('')
   const [cerrando, setCerrando] = useState(false)
 
+  const rutaPublica = RUTAS_PUBLICAS.includes(location.pathname)
+
   useEffect(() => {
     if (!obtenerToken()) {
-      navigate('/login', { replace: true })
       return undefined
     }
 
@@ -53,7 +56,12 @@ export default function InicioAutenticado() {
     }
   }, [cerrando, navigate])
 
-  if (error) {
+  // Sin sesión solo se puede estar en las rutas públicas del shell.
+  if (!obtenerToken() && !rutaPublica) {
+    return <Navigate to="/login" replace />
+  }
+
+  if (error && !rutaPublica) {
     return (
       <main className="tj-ruta-pagina">
         <section className="tj-ruta-tarjeta">
@@ -73,7 +81,7 @@ export default function InicioAutenticado() {
     )
   }
 
-  if (!usuario) {
+  if (!usuario && !rutaPublica) {
     return (
       <main className="tj-ruta-pagina">
         <section className="tj-ruta-tarjeta">
@@ -83,19 +91,15 @@ export default function InicioAutenticado() {
     )
   }
 
-  if (location.pathname === '/inicio') {
-    if (usuario.es_administrador) {
-      return <Navigate to="/administracion" replace />
-    }
-
-    return (
-      <Inicio
-        cerrarSesion={manejarCerrarSesion}
-        nombreUsuario={usuario.nombre}
-        usuario={usuario}
-      />
-    )
+  if (location.pathname === '/inicio' && usuario?.es_administrador) {
+    return <Navigate to="/administracion" replace />
   }
 
-  return <Outlet context={{ usuario, cerrarSesion: manejarCerrarSesion }} />
+  // Shell persistente: el header y el footer se montan una sola vez y
+  // al navegar entre las vistas solo cambia el contenido del Outlet.
+  return (
+    <LayoutAplicacion>
+      <Outlet context={{ usuario, cerrarSesion: manejarCerrarSesion }} />
+    </LayoutAplicacion>
+  )
 }

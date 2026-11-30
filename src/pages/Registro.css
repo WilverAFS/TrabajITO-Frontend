@@ -118,12 +118,20 @@ html.trabajito-registro-route #root {
 .rg-mostrar { margin-top: 13px; }
 .rg-terminos { margin-top: 7px; }
 .rg-texto-enlace { color: #105de3; font-weight: 700; }
+button.rg-texto-enlace {
+  background: none;
+  border: none;
+  padding: 0;
+  font: inherit;
+  cursor: pointer;
+  text-decoration: underline;
+}
 .rg-boton-crear {
   width: 100%; min-height: 51px; border: none; border-radius: 11px; background: var(--rg-azul);
   color: white; font: inherit; font-size: 16px; font-weight: 700; margin-top: 4px; cursor: pointer;
 }
 .rg-boton-crear:hover { background: #174cbd; }
-.rg-boton-crear:focus-visible, .rg-pagina a:focus-visible { outline: 3px solid #70a0f8; outline-offset: 3px; }
+.rg-boton-crear:focus-visible, .rg-pagina a:focus-visible, button.rg-texto-enlace:focus-visible { outline: 3px solid #70a0f8; outline-offset: 3px; }
 .rg-mensaje { font-size: 13px !important; border-radius: 8px; padding: 10px 12px; }
 .rg-error { color: #a22b37; background: #fff0f1; }
 .rg-confirmacion { color: #12623f; background: #eaf8ef; }

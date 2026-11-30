@@ -8,6 +8,7 @@ import {
   resolverReporteAdmin,
 } from '../../services/adminApi.js'
 import { validarResolucionReporte } from '../../utils/validaciones.js'
+import DetallePublicacionModal from '../../components/DetallePublicacionModal.jsx'
 
 const ESTADOS = [
   { id: '', etiqueta: 'Todos los estados' },
@@ -28,6 +29,7 @@ export default function ReportesAdmin() {
 
   const [detalle, setDetalle] = useState(null)
   const [cargandoDetalle, setCargandoDetalle] = useState(false)
+  const [pubAVerId, setPubAVerId] = useState(null)
   const [resolucion, setResolucion] = useState('')
   const [errorResolucion, setErrorResolucion] = useState('')
   const [procesando, setProcesando] = useState(false)
@@ -244,9 +246,13 @@ export default function ReportesAdmin() {
               <div>
                 <strong>Publicación reportada:</strong> {detalle.objetivo.titulo} (
                 {detalle.objetivo.visible ? 'Visible' : 'Oculta'}){' '}
-                <Link to={`/publicaciones/${detalle.objetivo.id_publicacion}`}>
+                <button
+                  type="button"
+                  className="admin-btn"
+                  onClick={() => setPubAVerId(detalle.objetivo.id_publicacion)}
+                >
                   Ver publicación
-                </Link>
+                </button>
               </div>
             )}
 
@@ -300,6 +306,12 @@ export default function ReportesAdmin() {
             )}
           </div>
         </Dialogo>
+      )}
+      {pubAVerId && (
+        <DetallePublicacionModal
+          idPublicacion={pubAVerId}
+          onClose={() => setPubAVerId(null)}
+        />
       )}
     </div>
   )

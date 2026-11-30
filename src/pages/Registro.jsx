@@ -3,6 +3,7 @@ import { useState } from 'react'
 import CampoAuth from '../components/auth/CampoAuth.jsx'
 import LayoutAuth from '../components/auth/LayoutAuth.jsx'
 import { CandadoIcono, CorreoIcono } from '../components/auth/IconosAuth.jsx'
+import ModalLegal from '../components/legal/ModalLegal.jsx'
 import { registrarCuenta } from '../services/authApi.js'
 import { Link, useNavigate } from 'react-router'
 import {
@@ -65,6 +66,7 @@ export default function Registro() {
   const [aceptaCondiciones, setAceptaCondiciones] = useState(false)
   const [mostrarContrasenas, setMostrarContrasenas] = useState(false)
   const [enviando, setEnviando] = useState(false)
+  const [documentoLegal, setDocumentoLegal] = useState(null)
 
   const requisitos = comprobarRequisitosContrasena(datos.contrasena)
 
@@ -305,23 +307,21 @@ export default function Registro() {
               Acepto los
             </label>
             {' '}
-            <Link
-              to="/terminos-y-condiciones"
-              target="_blank"
-              rel="noopener noreferrer"
+            <button
+              type="button"
               className="rg-texto-enlace"
+              onClick={() => setDocumentoLegal('terminos')}
             >
               Términos y condiciones
-            </Link>
+            </button>
             {' '}y he leído el{' '}
-            <Link
-              to="/aviso-de-privacidad"
-              target="_blank"
-              rel="noopener noreferrer"
+            <button
+              type="button"
               className="rg-texto-enlace"
+              onClick={() => setDocumentoLegal('aviso')}
             >
               Aviso de privacidad
-            </Link>.
+            </button>.
           </span>
         </div>
 
@@ -355,6 +355,14 @@ export default function Registro() {
         <p>¿Ya tienes una cuenta?</p>
         <Link to="/login">Iniciar sesión</Link>
       </div>
+
+      {documentoLegal && (
+        <ModalLegal
+          documento={documentoLegal}
+          onClose={() => setDocumentoLegal(null)}
+          onCambiarDocumento={setDocumentoLegal}
+        />
+      )}
     </LayoutAuth>
   )
 }

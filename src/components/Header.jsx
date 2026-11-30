@@ -174,7 +174,7 @@ function HeaderAutenticado({ botonActivo = 'catalogo' }) {
 
   return (
     <header className="trabajito-header">
-      <Link to={esAdmin ? '/administracion' : '/'} className="logo-container">
+      <Link to={esAdmin ? '/administracion' : obtenerToken() ? '/inicio' : '/'} className="logo-container">
         <img src={logo} alt="TrabajITO" />
       </Link>
 
@@ -255,6 +255,18 @@ function HeaderAutenticado({ botonActivo = 'catalogo' }) {
             >
               Contrataciones
             </NavLink>
+
+            {datosUsuario?.tiene_perfil_profesional && (
+              <NavLink
+                to="/portafolio"
+                onClick={() => setMenuMovilAbierto(false)}
+                className={({ isActive }) =>
+                  `btn-enlace-nav ${isActive ? 'activo' : ''}`
+                }
+              >
+                Portafolio
+              </NavLink>
+            )}
           </>
         )}
 
@@ -405,7 +417,7 @@ function HeaderAutenticado({ botonActivo = 'catalogo' }) {
                 Ver perfil
               </button>
 
-              {!esAdmin && (
+              {!esAdmin && datosUsuario?.tiene_perfil_profesional && (
                 <button
                   type="button"
                   onClick={() => {

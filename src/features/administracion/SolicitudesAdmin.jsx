@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Dialogo, Paginacion } from '../../components/ui/Interfaz.jsx'
+import { useArchivoBackend } from '../../components/ui/useArchivoBackend.js'
 import {
   aprobarSolicitudHabilitacion,
   listarSolicitudesHabilitacionAdmin,
@@ -21,7 +22,7 @@ export default function SolicitudesAdmin() {
   const [solicitudes, setSolicitudes] = useState([])
   const [meta, setMeta] = useState(null)
   const [pagina, setPagina] = useState(1)
-  const [idEstado, setIdEstado] = useState('1')
+  const [idEstado, setIdEstado] = useState('')
   const [cargando, setCargando] = useState(true)
   const [error, setError] = useState('')
   const [mensaje, setMensaje] = useState('')
@@ -29,6 +30,12 @@ export default function SolicitudesAdmin() {
 
   const [detalle, setDetalle] = useState(null)
   const [cargandoDetalle, setCargandoDetalle] = useState(false)
+  const [certificadoAbierto, setCertificadoAbierto] = useState(null)
+
+  const vistaDocumento = useArchivoBackend(
+    certificadoAbierto?.documento_url,
+    { privado: true },
+  )
 
   const [accionModal, setAccionModal] = useState(null)
   const [comentario, setComentario] = useState('')
@@ -310,15 +317,13 @@ export default function SolicitudesAdmin() {
                         {cert.documento_url && (
                           <>
                             {' '}
-                            (
-                            <a
-                              href={cert.documento_url}
-                              target="_blank"
-                              rel="noopener noreferrer"
+                            <button
+                              type="button"
+                              className="admin-btn"
+                              onClick={() => setCertificadoAbierto(cert)}
                             >
                               Ver documento
-                            </a>
-                            )
+                            </button>
                           </>
                         )}
                       </li>
@@ -343,6 +348,66 @@ export default function SolicitudesAdmin() {
               Cerrar
             </button>
           </div>
+        </Dialogo>
+      )}
+
+      {certificadoAbierto && (
+        <Dialogo
+          titulo={certificadoAbierto.nombre}
+          onClose={() => setCertificadoAbierto(null)}
+        >
+          {vistaDocumento.cargando && (
+            <p role="status">Cargando documento...</p>
+          )}
+
+          {vistaDocumento.error && (
+            <p role="alert">{vistaDocumento.error}</p>
+          )}
+
+          {vistaDocumento.url && (
+            <>
+              {vistaDocumento.tipo === 'application/pdf' ? (
+                <iframe
+                  src={vistaDocumento.url}
+                  title={certificadoAbierto.nombre}
+                  style={{
+                    width: '100%',
+                    height: '65vh',
+                    border: 0,
+                  }}
+                />
+              ) : (
+                <img
+                  src={vistaDocumento.url}
+                  alt={certificadoAbierto.nombre}
+                  style={{
+                    maxWidth: '100%',
+                    maxHeight: '65vh',
+                    objectFit: 'contain',
+                  }}
+                />
+              )}
+
+              <div className="admin-modal-acciones">
+                <a
+                  href={vistaDocumento.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="admin-btn"
+                >
+                  Abrir en otra pestaña
+                </a>
+
+                <button
+                  type="button"
+                  className="admin-btn"
+                  onClick={() => setCertificadoAbierto(null)}
+                >
+                  Cerrar
+                </button>
+              </div>
+            </>
+          )}
         </Dialogo>
       )}
 

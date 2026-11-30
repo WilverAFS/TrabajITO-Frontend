@@ -10,8 +10,6 @@ import { listarEstados, listarMunicipios, listarOficios } from '../services/cata
 import './PerfilProfesional.css'
 import ComplementosPerfil from '../components/perfil/ComplementosPerfil.jsx'
 import SelectorOficios from '../components/perfil/SelectorOficios.jsx'
-import Header from '../components/Header.jsx'
-import Footer from '../components/Footer.jsx'
 
 export default function PerfilProfesional() {
   const [cargando, setCargando] = useState(true)
@@ -173,18 +171,12 @@ export default function PerfilProfesional() {
 
   if (cargando) {
     return (
-      <>
-        <Header botonActivo="" />
-        <main className="pp-pagina"><p className="pp-cargando" role="status">Cargando perfil profesional...</p></main>
-        <Footer className="pp-footer" />
-      </>
+      <main className="pp-pagina"><p className="pp-cargando" role="status">Cargando perfil profesional...</p></main>
     )
   }
 
   return (
-    <>
-      <Header botonActivo="" />
-      <main className="pp-pagina">
+    <main className="pp-pagina">
         <div className="pp-contenedor">
           <nav className="pp-volver" aria-label="Regresar">
             <Link to="/inicio">← Volver al inicio</Link>
@@ -318,16 +310,9 @@ export default function PerfilProfesional() {
           {perfil && (
             <div id="herramientas-profesionales" className="pp-herramientas">
               <ComplementosPerfil activo={Boolean(perfil.activo)} />
-              {perfil.activo && (
-                <Link to="/portafolio" className="pp-boton">
-                  Gestionar portafolio
-                </Link>
-              )}
             </div>
           )}
         </div>
-      </main>
-      <Footer className="pp-footer" />
-    </>
+    </main>
   )
 }

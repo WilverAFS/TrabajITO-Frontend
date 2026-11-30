@@ -1,9 +1,12 @@
 // src/components/Footer.jsx
-import { Link } from 'react-router'
+import { useState } from 'react'
 import logo from '../assets/marca-oficial.png'
+import ModalLegal from './legal/ModalLegal.jsx'
 import './Footer.css'
 
 export default function Footer({ className }) {
+  const [documentoLegal, setDocumentoLegal] = useState(null)
+
   return (
     <footer className={className}>
       <div className="contenedor-centrado footer-contenido in-footer-contenido">
@@ -25,18 +28,34 @@ export default function Footer({ className }) {
             className="footer-enlaces"
             aria-label="Información legal"
           >
-            <Link to="/terminos-y-condiciones">
+            <button
+              type="button"
+              className="footer-enlace-boton"
+              onClick={() => setDocumentoLegal('terminos')}
+            >
               Términos y condiciones
-            </Link>
+            </button>
 
             <span aria-hidden="true">·</span>
 
-            <Link to="/aviso-de-privacidad">
+            <button
+              type="button"
+              className="footer-enlace-boton"
+              onClick={() => setDocumentoLegal('aviso')}
+            >
               Aviso de privacidad
-            </Link>
+            </button>
           </nav>
         </div>
       </div>
+
+      {documentoLegal && (
+        <ModalLegal
+          documento={documentoLegal}
+          onClose={() => setDocumentoLegal(null)}
+          onCambiarDocumento={setDocumentoLegal}
+        />
+      )}
     </footer>
   )
 }

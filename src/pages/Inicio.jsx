@@ -1,8 +1,6 @@
 import { useEffect, useState } from 'react'
-import { Link, useNavigate } from 'react-router'
+import { useNavigate } from 'react-router'
 
-import Header from '../components/Header'
-import Footer from '../components/Footer'
 import TarjetaPerfil from '../components/TarjetaPerfil'
 
 import {
@@ -11,88 +9,74 @@ import {
   MartilloIcono,
   LlaveIcono,
   PinturaIcono,
+  YunqueIcono,
+  GridIcono,
+  HojaIcono,
+  CopoIcono,
 } from '../components/Iconos'
 
-import { obtenerUsuarioActual } from '../services/authApi.js'
-import { listarContrataciones } from '../services/contratacionesApi.js'
-import {
-  contarNotificacionesNoLeidas,
-  listarNotificaciones,
-} from '../services/notificacionesApi.js'
 import { listarTrabajadores } from '../services/trabajadoresApi.js'
-import { OFICIOS } from '../data/contenidoInicio.js'
+import { listarOficios } from '../services/catalogosApi.js'
 
 import './Inicio.css'
+
+function iconoOficio(oficio) {
+  const nombre = (oficio?.nombre ?? '').toLowerCase()
+
+  if (nombre.includes('plomer')) return <PlomeroIcono />
+  if (nombre.includes('electr')) return <RayoIcono />
+  if (nombre.includes('carpinter')) return <MartilloIcono />
+  if (nombre.includes('herrer')) return <YunqueIcono />
+  if (nombre.includes('pintur')) return <PinturaIcono />
+  if (nombre.includes('albanil') || nombre.includes('albañil')) return <GridIcono />
+  if (nombre.includes('jardiner')) return <HojaIcono />
+  if (nombre.includes('refriger')) return <CopoIcono />
+  return <LlaveIcono />
+}
 
 export default function Inicio() {
   const navigate = useNavigate()
 
-  const [usuario, setUsuario] = useState(null)
-  const [contrataciones, setContrataciones] = useState([])
-  const [totalContrataciones, setTotalContrataciones] = useState(0)
-  const [notificaciones, setNotificaciones] = useState([])
-  const [noLeidas, setNoLeidas] = useState(0)
-  const [cargandoResumen, setCargandoResumen] = useState(true)
-
   const [busquedaOficio, setBusquedaOficio] = useState('')
+  const [oficios, setOficios] = useState([])
+  const [cargandoOficios, setCargandoOficios] = useState(true)
+  const [errorOficios, setErrorOficios] = useState('')
   const [destacados, setDestacados] = useState([])
   const [cargandoDestacados, setCargandoDestacados] = useState(true)
   const [errorDestacados, setErrorDestacados] = useState('')
 
-  // Cargar resumen de actividad del usuario autenticado
+  // Cargar los oficios activos del catálogo
   useEffect(() => {
     const controlador = new AbortController()
-    const opts = { signal: controlador.signal }
 
-    Promise.allSettled([
-      obtenerUsuarioActual({ ...opts, notificarSesion: false }),
-      listarContrataciones({ pagina: 1, porPagina: 3, ...opts }),
-      listarNotificaciones({ pagina: 1, porPagina: 3, ...opts }),
-      contarNotificacionesNoLeidas(opts),
-    ])
-      .then(([resUsuario, resCont, resNotif, resNoLeidas]) => {
-        if (controlador.signal.aborted) return
-
-        if (resUsuario.status === 'fulfilled') {
-          setUsuario(resUsuario.value ?? null)
+    listarOficios({ signal: controlador.signal })
+      .then((datos) => {
+        if (!controlador.signal.aborted) {
+          setOficios(Array.isArray(datos) ? datos : [])
         }
-        if (resCont.status === 'fulfilled') {
-          setContrataciones(
-            Array.isArray(resCont.value?.data) ? resCont.value.data : [],
-          )
-          setTotalContrataciones(
-            resCont.value?.meta?.total ?? resCont.value?.data?.length ?? 0,
-          )
-        }
-        if (resNotif.status === 'fulfilled') {
-          setNotificaciones(
-            Array.isArray(resNotif.value?.data) ? resNotif.value.data : [],
-          )
-        }
-        if (resNoLeidas.status === 'fulfilled') {
-          const val = resNoLeidas.value
-          setNoLeidas(
-            typeof val === 'number'
-              ? val
-              : Number(val?.no_leidas ?? val?.count ?? val?.total ?? 0),
-          )
+      })
+      .catch((error) => {
+        if (error.name !== 'AbortError' && !controlador.signal.aborted) {
+          setErrorOficios('No se pudieron cargar los oficios disponibles.')
         }
       })
       .finally(() => {
         if (!controlador.signal.aborted) {
-          setCargandoResumen(false)
+          setCargandoOficios(false)
         }
       })
 
     return () => controlador.abort()
   }, [])
 
-  // Cargar perfiles destacados del catálogo
+  // Cargar los perfiles con mayor puntuación (máximo 6)
   useEffect(() => {
     const controlador = new AbortController()
 
     listarTrabajadores({
-      per_page: 3,
+      per_page: 6,
+      sort: 'reputacion',
+      direction: 'desc',
       signal: controlador.signal,
     })
       .then((datos) => {
@@ -124,155 +108,16 @@ export default function Inicio() {
     )
   }
 
-  const iconosOficio = [
-    <PlomeroIcono key="plomeros" />,
-    <RayoIcono key="electricistas" />,
-    <MartilloIcono key="carpinteros" />,
-    <LlaveIcono key="herreros" />,
-    <PinturaIcono key="pintores" />,
-  ]
+  const moverCarrusel = (direccion) => {
+    const carrusel = document.getElementById('carrusel-oficios')
+    if (!carrusel) return
+    carrusel.scrollBy({ left: direccion * 360, behavior: 'smooth' })
+  }
 
-  const oficios = OFICIOS.map((oficio, index) => ({
-    ...oficio,
-    desc: oficio.descripcion,
-    icono: iconosOficio[index],
-  }))
-
-  const nombreUsuario =
-    usuario?.nombre || usuario?.nombre_completo || 'de nuevo'
-  const tienePerfil = Boolean(usuario?.tiene_perfil_profesional)
-  const perfilHabilitado = Boolean(usuario?.es_trabajador_habilitado)
-  const estadoPerfilTexto = !tienePerfil
-    ? 'Cuenta de cliente'
-    : perfilHabilitado
-      ? 'Trabajador habilitado'
-      : 'Perfil profesional pendiente'
 
   return (
     <div className="in-pagina">
-      <Header estilo="in" botonActivo="inicio" />
-
       <main className="in-contenido-principal">
-        {/* Resumen de actividad del usuario */}
-        <section className="in-resumen-seccion">
-          <div className="in-resumen-encabezado">
-            <div>
-              <h1>Hola, {nombreUsuario}</h1>
-              <p className="in-subtitulo">
-                Aquí tienes el resumen de tu actividad reciente en TrabajITO.
-              </p>
-            </div>
-            <div className="in-resumen-acciones">
-              <Link to="/mi-perfil" className="in-btn-secundario">
-                Mi cuenta
-              </Link>
-              <Link to="/perfil-profesional" className="in-btn-primario">
-                {tienePerfil ? 'Mi perfil profesional' : 'Ofrecer servicios'}
-              </Link>
-            </div>
-          </div>
-
-          <div className="in-resumen-kpis">
-            <div className="in-kpi-card">
-              <span className="in-kpi-etiqueta">Estado de tu cuenta</span>
-              <strong className="in-kpi-valor">
-                {cargandoResumen ? '...' : estadoPerfilTexto}
-              </strong>
-              <Link to="/perfil-profesional" className="in-kpi-enlace">
-                Gestionar perfil →
-              </Link>
-            </div>
-
-            <div className="in-kpi-card">
-              <span className="in-kpi-etiqueta">Contrataciones</span>
-              <strong className="in-kpi-valor">
-                {cargandoResumen ? '...' : totalContrataciones}
-              </strong>
-              <Link to="/contrataciones" className="in-kpi-enlace">
-                Ver contrataciones →
-              </Link>
-            </div>
-
-            <div className="in-kpi-card">
-              <span className="in-kpi-etiqueta">Notificaciones sin leer</span>
-              <strong className="in-kpi-valor">
-                {cargandoResumen ? '...' : noLeidas}
-              </strong>
-              <Link to="/notificaciones" className="in-kpi-enlace">
-                Ver notificaciones →
-              </Link>
-            </div>
-          </div>
-
-          <div className="in-resumen-listas">
-            <div className="in-lista-card">
-              <div className="in-lista-header">
-                <h2>Contrataciones recientes</h2>
-                <Link to="/contrataciones" className="in-btn-enlace">
-                  Ver todas →
-                </Link>
-              </div>
-              {cargandoResumen ? (
-                <p className="in-lista-vacia">Cargando contrataciones...</p>
-              ) : contrataciones.length === 0 ? (
-                <p className="in-lista-vacia">
-                  Aún no tienes contrataciones registradas.
-                </p>
-              ) : (
-                <ul className="in-lista-items">
-                  {contrataciones.map((c) => (
-                    <li key={c.id_contratacion} className="in-lista-item">
-                      <div>
-                        <strong>
-                          Contratación #{c.id_contratacion}
-                        </strong>
-                        <p>{c.descripcion_servicio || 'Sin descripción'}</p>
-                      </div>
-                      <span className="in-pill-estado">
-                        {c.estado?.estado_contratacion ||
-                          c.estado?.nombre ||
-                          'Activa'}
-                      </span>
-                    </li>
-                  ))}
-                </ul>
-              )}
-            </div>
-
-            <div className="in-lista-card">
-              <div className="in-lista-header">
-                <h2>Notificaciones recientes</h2>
-                <Link to="/notificaciones" className="in-btn-enlace">
-                  Ver todas →
-                </Link>
-              </div>
-              {cargandoResumen ? (
-                <p className="in-lista-vacia">Cargando notificaciones...</p>
-              ) : notificaciones.length === 0 ? (
-                <p className="in-lista-vacia">
-                  No tienes notificaciones recientes.
-                </p>
-              ) : (
-                <ul className="in-lista-items">
-                  {notificaciones.map((n) => (
-                    <li key={n.id_notificacion} className="in-lista-item">
-                      <div>
-                        <strong>{n.titulo || 'Notificación'}</strong>
-                        <p>{n.mensaje || ''}</p>
-                      </div>
-                      {!n.leida && (
-                        <span className="in-pill-estado in-pill-nueva">
-                          Nueva
-                        </span>
-                      )}
-                    </li>
-                  ))}
-                </ul>
-              )}
-            </div>
-          </div>
-        </section>
-
         {/* Buscador */}
         <section className="in-buscador-seccion">
           <div className="in-buscador-contenedor">
@@ -281,7 +126,14 @@ export default function Inicio() {
             </label>
 
             <form className="in-buscador" onSubmit={buscarTrabajadores}>
-              <div className="in-buscador-input">
+              <div
+                className="in-buscador-input"
+                onClick={(evento) => {
+                  if (evento.target.tagName !== 'INPUT') {
+                    document.getElementById('inicio-busqueda')?.focus()
+                  }
+                }}
+              >
                 <span className="in-circulo-vacio"></span>
 
                 <div>
@@ -307,25 +159,54 @@ export default function Inicio() {
           <div className="in-seccion-header">
             <h2>Oficios disponibles</h2>
 
-            <button
-              type="button"
-              onClick={() => navigate('/catalogo')}
-              className="in-btn-enlace"
-            >
-              Ver catálogo →
-            </button>
+            <div className="in-carrusel-controles">
+              <button
+                type="button"
+                className="in-carrusel-boton"
+                aria-label="Ver oficios anteriores"
+                onClick={() => moverCarrusel(-1)}
+              >
+                ‹
+              </button>
+              <button
+                type="button"
+                className="in-carrusel-boton"
+                aria-label="Ver más oficios"
+                onClick={() => moverCarrusel(1)}
+              >
+                ›
+              </button>
+            </div>
           </div>
 
-          <div className="in-grid-oficios">
-            {oficios.map((oficio) => (
-              <div key={oficio.id} className="in-tarjeta-oficio">
-                <div className="in-icono-oficio">{oficio.icono}</div>
-
-                <h3>{oficio.nombre}</h3>
-                <p>{oficio.desc}</p>
-              </div>
-            ))}
-          </div>
+          {errorOficios ? (
+            <p role="alert" style={{ textAlign: 'center', margin: '40px 0' }}>
+              {errorOficios}
+            </p>
+          ) : cargandoOficios ? (
+            <p style={{ textAlign: 'center', margin: '40px 0' }}>
+              Cargando oficios...
+            </p>
+          ) : oficios.length === 0 ? (
+            <p style={{ textAlign: 'center', margin: '40px 0' }}>
+              Aún no hay oficios disponibles.
+            </p>
+          ) : (
+            <div id="carrusel-oficios" className="in-carrusel-oficios">
+              {oficios.map((oficio) => (
+                <button
+                  key={oficio.id_oficio}
+                  type="button"
+                  className="in-tarjeta-oficio"
+                  onClick={() => navigate(`/catalogo?oficio=${oficio.id_oficio}`)}
+                >
+                  <span className="in-icono-oficio">{iconoOficio(oficio)}</span>
+                  <span className="in-oficio-nombre">{oficio.nombre}</span>
+                  <span className="in-oficio-desc">{oficio.descripcion}</span>
+                </button>
+              ))}
+            </div>
+          )}
         </section>
 
         {/* Perfiles destacados */}
@@ -367,8 +248,6 @@ export default function Inicio() {
           )}
         </section>
       </main>
-
-      <Footer className="in-footer" />
     </div>
   )
 }

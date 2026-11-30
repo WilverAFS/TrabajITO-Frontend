@@ -1,12 +1,13 @@
 import { useEffect, useState } from 'react'
-import { Link } from 'react-router'
 import { Dialogo } from '../../components/ui/Interfaz.jsx'
 import {
   listarReportesAdmin,
+  mostrarPublicacionAdmin,
   obtenerPublicacionAdmin,
   ocultarPublicacionAdmin,
 } from '../../services/adminApi.js'
 import { validarMotivoOcultamiento } from '../../utils/validaciones.js'
+import DetallePublicacionModal from '../../components/DetallePublicacionModal.jsx'
 
 export default function PublicacionesAdmin() {
   const [publicaciones, setPublicaciones] = useState([])
@@ -17,9 +18,11 @@ export default function PublicacionesAdmin() {
   const [error, setError] = useState('')
   const [mensaje, setMensaje] = useState('')
   const [pubAOcultar, setPubAOcultar] = useState(null)
+  const [pubAVer, setPubAVer] = useState(null)
   const [motivo, setMotivo] = useState('')
   const [errorMotivo, setErrorMotivo] = useState('')
   const [procesando, setProcesando] = useState(false)
+  const [procesandoId, setProcesandoId] = useState(null)
 
   const cerrarDialogoOcultar = () => {
     setPubAOcultar(null)
@@ -88,8 +91,7 @@ export default function PublicacionesAdmin() {
     }
   }
 
-  const handleConfirmarOcultar = async () => {
-    if (!pubAOcultar) return
+  const handleConfirmarOcultar = async () => {    if (!pubAOcultar) return
     const errorValidacion = validarMotivoOcultamiento(motivo)
     if (errorValidacion) {
       setErrorMotivo(errorValidacion)
@@ -111,6 +113,25 @@ export default function PublicacionesAdmin() {
       setError(err.message || 'No se pudo ocultar la publicación.')
     } finally {
       setProcesando(false)
+    }
+  }
+
+  const handleMostrar = async (pub) => {
+    setProcesandoId(pub.id_publicacion)
+    setError('')
+    setMensaje('')
+    try {
+      await mostrarPublicacionAdmin(pub.id_publicacion)
+      setPublicaciones((prev) =>
+        prev.map((p) =>
+          p.id_publicacion === pub.id_publicacion ? { ...p, visible: true } : p,
+        ),
+      )
+      setMensaje(`Publicación #${pub.id_publicacion} visible de nuevo.`)
+    } catch (err) {
+      setError(err.message || 'No se pudo mostrar la publicación.')
+    } finally {
+      setProcesandoId(null)
     }
   }
 
@@ -192,13 +213,14 @@ export default function PublicacionesAdmin() {
                   </td>
                   <td>
                     <div className="admin-acciones">
-                      <Link
-                        to={`/publicaciones/${pub.id_publicacion}`}
+                      <button
+                        type="button"
                         className="admin-btn"
+                        onClick={() => setPubAVer(pub)}
                       >
                         Ver
-                      </Link>
-                      {pub.visible && (
+                      </button>
+                      {pub.visible ? (
                         <button
                           type="button"
                           className="admin-btn admin-btn-peligro"
@@ -206,6 +228,15 @@ export default function PublicacionesAdmin() {
                           onClick={() => setPubAOcultar(pub)}
                         >
                           Ocultar
+                        </button>
+                      ) : (
+                        <button
+                          type="button"
+                          className="admin-btn admin-btn-exito"
+                          disabled={procesandoId === pub.id_publicacion}
+                          onClick={() => handleMostrar(pub)}
+                        >
+                          Mostrar
                         </button>
                       )}
                     </div>
@@ -215,6 +246,13 @@ export default function PublicacionesAdmin() {
             </tbody>
           </table>
         </div>
+      )}
+
+      {pubAVer && (
+        <DetallePublicacionModal
+          publicacion={pubAVer}
+          onClose={() => setPubAVer(null)}
+        />
       )}
 
       {pubAOcultar && (
