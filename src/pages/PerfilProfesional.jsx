@@ -310,11 +310,6 @@ export default function PerfilProfesional() {
           {perfil && (
             <div id="herramientas-profesionales" className="pp-herramientas">
               <ComplementosPerfil activo={Boolean(perfil.activo)} />
-              {perfil.activo && (
-                <Link to="/portafolio" className="pp-boton">
-                  Gestionar portafolio
-                </Link>
-              )}
             </div>
           )}
         </div>

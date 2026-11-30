@@ -5,6 +5,7 @@ import { fechaLegible } from '../../components/ui/formatos.js'
 import { useAccion } from '../../components/ui/useAccion.js'
 import { useConsulta } from '../../components/ui/useConsulta.js'
 import { cargarEvidencias, eliminarEvidencia, listarMisTrabajos, obtenerPublicacion } from '../../services/publicacionesApi.js'
+import { obtenerTrabajadorPublico } from '../../services/trabajadoresApi.js'
 import { GaleriaEvidencias, Opinion, TarjetaTrabajo } from './ContenidoTrabajo.jsx'
 import EditarPublicacion from './EditarPublicacion.jsx'
 import FormularioValoracion from '../valoraciones/FormularioValoracion.jsx'
@@ -14,25 +15,71 @@ import { obtenerContratacion } from '../../services/contratacionesApi.js'
 
 export function PortafolioPropio() {
   const { usuario } = useOutletContext() ?? {}
-  const consulta = useConsulta(listarMisTrabajos, {}, Boolean(usuario?.es_trabajador_habilitado))
-  if (!usuario?.es_trabajador_habilitado) {
+  const consulta = useConsulta(listarMisTrabajos, {}, Boolean(usuario?.tiene_perfil_profesional))
+  const [reputacion, setReputacion] = useState(null)
+
+  useEffect(() => {
+    if (!usuario?.id_trabajador) return undefined
+
+    const controlador = new AbortController()
+
+    obtenerTrabajadorPublico(usuario.id_trabajador, { signal: controlador.signal })
+      .then(setReputacion)
+      .catch(() => {})
+
+    return () => controlador.abort()
+  }, [usuario?.id_trabajador])
+
+  if (!usuario) {
     return <div className="tj-container tj-section tj-stack">
-      <h1>Mi portafolio</h1>
-      <p>Esta herramienta estará disponible cuando el administrador habilite tu perfil profesional.</p>
-      <Link to="/perfil-profesional" className="tj-button tj-button-secondary">Consultar habilitación</Link>
+      <p>Cargando tu portafolio...</p>
     </div>
   }
+
+  if (!usuario?.tiene_perfil_profesional) {
+    return <div className="tj-container tj-section tj-stack">
+      <h1>Mi portafolio</h1>
+      <p>Necesitas un perfil profesional para tener un portafolio.</p>
+      <Link to="/perfil-profesional" className="tj-button tj-button-secondary">Crear mi perfil profesional</Link>
+    </div>
+  }
+
+  const promedio = reputacion?.calificacion_promedio != null
+    ? parseFloat(reputacion.calificacion_promedio).toFixed(1)
+    : null
+  const totalOpiniones = Number(reputacion?.total_valoraciones ?? 0)
+
   return <>
-    <CabeceraPagina titulo="Mi portafolio" descripcion="Gestiona tus trabajos publicados, evidencias y opiniones asociadas."
-      acciones={usuario?.id_trabajador && <Link className="tj-button tj-button-secondary" to={`/perfiles/${usuario.id_trabajador}#opiniones`}>Consultar mi reputación</Link>} />
+    <CabeceraPagina titulo="Mi portafolio" descripcion="Gestiona tus trabajos publicados, evidencias y opiniones asociadas." />
     <div className="tj-container tj-section tj-stack">
+      {!usuario?.es_trabajador_habilitado && (
+        <p className="tj-muted">Tu perfil profesional aún no está habilitado.</p>
+      )}
+
+      <section className="tj-card tj-stack">
+        <h2>Mi reputación</h2>
+        <div className="pf-resumen">
+          <div>
+            <strong>{consulta.datos?.length ?? 0}</strong>
+            <span>Publicaciones</span>
+          </div>
+          <div>
+            <strong>{promedio != null ? `${promedio} / 5` : '—'}</strong>
+            <span>Valoración</span>
+          </div>
+          <div>
+            <strong>{totalOpiniones}</strong>
+            <span>{totalOpiniones === 1 ? 'Opinión' : 'Opiniones'}</span>
+          </div>
+        </div>
+        {totalOpiniones === 0 && (
+          <p className="tj-muted">Sin opiniones todavía</p>
+        )}
+      </section>
+
       <Resultado consulta={consulta} vacio={consulta.datos?.length === 0 ? 'Aún no tienes trabajos publicados.' : ''}>
         <div className="tj-grid">{consulta.datos?.map((trabajo) => <TarjetaTrabajo propio trabajo={trabajo} key={trabajo.id_publicacion} />)}</div>
       </Resultado>
-      <div className="tj-actions">
-        <Link to="/portafolio/nueva" className="tj-button">Publicar trabajo finalizado</Link>
-        <Link to="/perfil-profesional" className="tj-button tj-button-secondary">Mi perfil profesional</Link>
-      </div>
     </div>
   </>
 }

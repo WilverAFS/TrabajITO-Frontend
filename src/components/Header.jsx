@@ -255,6 +255,18 @@ function HeaderAutenticado({ botonActivo = 'catalogo' }) {
             >
               Contrataciones
             </NavLink>
+
+            {datosUsuario?.tiene_perfil_profesional && (
+              <NavLink
+                to="/portafolio"
+                onClick={() => setMenuMovilAbierto(false)}
+                className={({ isActive }) =>
+                  `btn-enlace-nav ${isActive ? 'activo' : ''}`
+                }
+              >
+                Portafolio
+              </NavLink>
+            )}
           </>
         )}
 

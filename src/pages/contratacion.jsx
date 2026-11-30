@@ -34,6 +34,25 @@ const nombresAcciones = {
   cancelar: 'Cancelar contratación',
 }
 
+// Mensaje de la tarjeta según el estado (1 Pendiente, 2 Aceptada, 3 Rechazada,
+// 4 En curso, 5 Finalizada, 6 Cancelada) y el papel del usuario.
+const MENSAJES_ESTADO_CONTRATACION = {
+  cliente: {
+    1: 'La contratación está pendiente de aceptación. Podrás valorar el servicio cuando el trabajo esté finalizado.',
+    2: 'La contratación fue aceptada. Podrás valorar el servicio cuando el trabajo esté finalizado.',
+    4: 'El trabajo está en curso. Podrás valorar el servicio cuando esté finalizado.',
+    3: 'Esta contratación fue rechazada, por lo que no se puede valorar el servicio.',
+    6: 'Esta contratación fue cancelada, por lo que no se puede valorar el servicio.',
+  },
+  trabajador: {
+    1: 'La contratación está pendiente de aceptación. Podrás crear la publicación cuando el trabajo esté finalizado.',
+    2: 'La contratación fue aceptada. Podrás crear la publicación cuando el trabajo esté finalizado.',
+    4: 'El trabajo está en curso. Podrás crear la publicación cuando esté finalizado.',
+    3: 'Esta contratación fue rechazada, por lo que no se puede crear una publicación.',
+    6: 'Esta contratación fue cancelada, por lo que no se puede crear una publicación.',
+  },
+}
+
 export default function Contrataciones() {
   const { usuario } = useOutletContext() ?? {}
   const [registros, setRegistros] = useState([])
@@ -436,7 +455,8 @@ export default function Contrataciones() {
                           </>
                         ) : Number(detalle.estado?.id_estado_contratacion) !== 5 ? (
                           <p className="tj-muted">
-                            Podrás valorar el servicio cuando la contratación esté finalizada.
+                            {MENSAJES_ESTADO_CONTRATACION.cliente[Number(detalle.estado?.id_estado_contratacion)]
+                              ?? 'Podrás valorar el servicio cuando la contratación esté finalizada.'}
                           </p>
                         ) : (
                           <p className="tj-muted">
@@ -490,7 +510,8 @@ export default function Contrataciones() {
                         </>
                       ) : (
                         <p className="tj-muted">
-                          Podrás crear la publicación cuando la contratación esté finalizada.
+                          {MENSAJES_ESTADO_CONTRATACION.trabajador[Number(detalle.estado?.id_estado_contratacion)]
+                            ?? 'No se puede crear una publicación para esta contratación.'}
                         </p>
                       )}
 

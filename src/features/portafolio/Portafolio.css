@@ -1,4 +1,10 @@
 .tj-work-card { min-width: 0; display: grid; align-content: start; gap: 5px; }
+
+/* Resumen de reputación del portafolio propio */
+.pf-resumen { display: flex; gap: 2.5rem; flex-wrap: wrap; }
+.pf-resumen > div { display: flex; flex-direction: column; }
+.pf-resumen strong { font-size: 1.5rem; }
+.pf-resumen span { font-size: 0.85rem; color: #64748b; }
 .tj-work-card > a { color: var(--tj-ink); text-decoration: none; }
 .tj-work-card > a:hover { color: var(--tj-blue); text-decoration: underline; }
 .tj-work-card .tj-media { aspect-ratio: 1.55; border-radius: 14px; }
